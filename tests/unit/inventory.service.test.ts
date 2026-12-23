@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { errorMessage, INVENTORY_ERROR, movementErrorCode, movementType, nextStock, reasonsFor } from '@/modules/inventory/inventory.service'
+import {
+  errorMessage,
+  INVENTORY_ERROR,
+  movementErrorCode,
+  movementType,
+  nextStock,
+  reasonsFor,
+} from '@/modules/inventory/inventory.service'
 import { MAX_QUANTITY, MAX_STOCK, MOVEMENT, REASON } from '@/modules/inventory/inventory.types'
 
 describe('nextStock', () => {

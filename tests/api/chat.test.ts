@@ -14,11 +14,20 @@ const BACKUP_MODEL = 'gemini-3.1-flash-lite'
 const FIRST_DELAY_MS = 300
 const REQUESTS_PER_QUESTION = 8
 
-const ask = (changes: { headers?: Record<string, string>, body?: string } = {}) => POST(new Request(`https://${HOST}/api/chat`, {
-  method: 'POST',
-  headers: { host: HOST, origin: `https://${HOST}`, 'content-type': 'application/json', 'x-real-ip': '10.0.0.1', ...changes.headers },
-  body: changes.body ?? JSON.stringify({ question: 'Hola', history: [] }),
-}))
+const ask = (changes: { headers?: Record<string, string>; body?: string } = {}) =>
+  POST(
+    new Request(`https://${HOST}/api/chat`, {
+      method: 'POST',
+      headers: {
+        host: HOST,
+        origin: `https://${HOST}`,
+        'content-type': 'application/json',
+        'x-real-ip': '10.0.0.1',
+        ...changes.headers,
+      },
+      body: changes.body ?? JSON.stringify({ question: 'Hola', history: [] }),
+    }),
+  )
 
 const askWithoutWaiting = async () => {
   vi.useFakeTimers()
@@ -27,14 +36,18 @@ const askWithoutWaiting = async () => {
   return answered
 }
 
-const functionCall = (name: string, args: unknown) => Response.json({ steps: [{ type: 'function_call', id: '1', name, arguments: args }] })
+const functionCall = (name: string, args: unknown) =>
+  Response.json({ steps: [{ type: 'function_call', id: '1', name, arguments: args }] })
 const network = vi.fn<typeof fetch>()
 const geminiCalls = () => network.mock.calls.filter(([url]) => String(url).includes(GEMINI))
 
-const respondWell = () => network.mockImplementation(async (url) => {
-  if (!String(url).includes(GEMINI)) return Response.json(PRODUCTS)
-  return geminiCalls().length % 2 ? functionCall('delegate', { specialist: SPECIALIST.HOST }) : functionCall('answer', { text: '¡Hola!', skus: [], suggestions: [] })
-})
+const respondWell = () =>
+  network.mockImplementation(async (url) => {
+    if (!String(url).includes(GEMINI)) return Response.json(PRODUCTS)
+    return geminiCalls().length % 2
+      ? functionCall('delegate', { specialist: SPECIALIST.HOST })
+      : functionCall('answer', { text: '¡Hola!', skus: [], suggestions: [] })
+  })
 
 describe('POST /api/chat', () => {
   beforeEach(() => {
@@ -77,7 +90,11 @@ describe('POST /api/chat', () => {
     ['another content type', 415, { headers: { 'content-type': 'text/plain' } }],
     ['a body that is too long', 413, { headers: { 'content-length': '20000' } }],
     ['broken JSON', 400, { body: '{' }],
-    ['a long body without its length', 400, { body: JSON.stringify({ question: 'Hola', history: [], extra: 'x'.repeat(20_000) }) }],
+    [
+      'a long body without its length',
+      400,
+      { body: JSON.stringify({ question: 'Hola', history: [], extra: 'x'.repeat(20_000) }) },
+    ],
   ])('rejects %s without calling Gemini', async (_case, status, changes) => {
     const response = await ask(changes)
 
@@ -126,15 +143,32 @@ describe('POST /api/chat', () => {
   it.each([
     ['Gemini is overloaded', GEMINI, async () => new Response(null, { status: 503 })],
     ['Gemini has no quota left', GEMINI, async () => new Response(null, { status: 429 })],
-    ['the connection to Gemini drops', GEMINI, async () => { throw new TypeError('fetch failed') }],
-    ['the connection to the database drops', 'database.test', async () => { throw new TypeError('fetch failed') }],
+    [
+      'the connection to Gemini drops',
+      GEMINI,
+      async () => {
+        throw new TypeError('fetch failed')
+      },
+    ],
+    [
+      'the connection to the database drops',
+      'database.test',
+      async () => {
+        throw new TypeError('fetch failed')
+      },
+    ],
   ])('tries again when %s', async (_case, host, failOnce) => {
     let hasFailed = false
     let answers = 0
     network.mockImplementation(async (url) => {
-      if (!hasFailed && String(url).includes(host)) { hasFailed = true; return failOnce() }
+      if (!hasFailed && String(url).includes(host)) {
+        hasFailed = true
+        return failOnce()
+      }
       if (!String(url).includes(GEMINI)) return Response.json(PRODUCTS)
-      return answers++ ? functionCall('answer', { text: '¡Hola!', skus: [], suggestions: [] }) : functionCall('delegate', { specialist: SPECIALIST.HOST })
+      return answers++
+        ? functionCall('answer', { text: '¡Hola!', skus: [], suggestions: [] })
+        : functionCall('delegate', { specialist: SPECIALIST.HOST })
     })
 
     const response = await askWithoutWaiting()
@@ -144,7 +178,9 @@ describe('POST /api/chat', () => {
   })
 
   it('switches between the main and the backup model when the first one is not available', async () => {
-    network.mockImplementation(async (url) => String(url).includes(GEMINI) ? new Response(null, { status: 429 }) : Response.json(PRODUCTS))
+    network.mockImplementation(async (url) =>
+      String(url).includes(GEMINI) ? new Response(null, { status: 429 }) : Response.json(PRODUCTS),
+    )
 
     await askWithoutWaiting()
 
@@ -154,7 +190,9 @@ describe('POST /api/chat', () => {
 
   it('waits before trying again', async () => {
     vi.useFakeTimers()
-    network.mockImplementation(async (url) => String(url).includes(GEMINI) ? new Response(null, { status: 503 }) : Response.json(PRODUCTS))
+    network.mockImplementation(async (url) =>
+      String(url).includes(GEMINI) ? new Response(null, { status: 503 }) : Response.json(PRODUCTS),
+    )
 
     const answered = ask()
     await vi.advanceTimersByTimeAsync(FIRST_DELAY_MS - 1)
@@ -171,7 +209,9 @@ describe('POST /api/chat', () => {
     vi.useFakeTimers()
     const limit = new AbortController()
     vi.spyOn(AbortSignal, 'timeout').mockReturnValue(limit.signal)
-    network.mockImplementation(async (url) => String(url).includes(GEMINI) ? new Response(null, { status: 503 }) : Response.json(PRODUCTS))
+    network.mockImplementation(async (url) =>
+      String(url).includes(GEMINI) ? new Response(null, { status: 503 }) : Response.json(PRODUCTS),
+    )
 
     const answered = ask()
     await vi.advanceTimersByTimeAsync(FIRST_DELAY_MS - 1)
@@ -188,7 +228,9 @@ describe('POST /api/chat', () => {
       if (!String(url).includes(GEMINI)) return Response.json(PRODUCTS)
       const count = geminiCalls().length
       if (count % ATTEMPTS) return new Response(null, { status: 503 })
-      return count === ATTEMPTS ? functionCall('delegate', { specialist: SPECIALIST.HOST }) : functionCall('answer', { text: 'Vale $ 1', skus: [], suggestions: [] })
+      return count === ATTEMPTS
+        ? functionCall('delegate', { specialist: SPECIALIST.HOST })
+        : functionCall('answer', { text: 'Vale $ 1', skus: [], suggestions: [] })
     })
 
     const response = await askWithoutWaiting()
@@ -209,7 +251,10 @@ describe('POST /api/chat', () => {
     vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort())
     respondWell()
     const answerWell = network.getMockImplementation()!
-    network.mockImplementation(async (url, options) => { if (String(url).includes(GEMINI)) options?.signal?.throwIfAborted(); return answerWell(url, options) })
+    network.mockImplementation(async (url, options) => {
+      if (String(url).includes(GEMINI)) options?.signal?.throwIfAborted()
+      return answerWell(url, options)
+    })
 
     const response = await ask()
 
@@ -218,7 +263,10 @@ describe('POST /api/chat', () => {
 
   it('does not log a key that is badly written', async () => {
     vi.stubEnv('GEMINI_API_KEY', 'broken\nsecret')
-    network.mockImplementation(async (url, options) => { new Headers(options?.headers); return String(url).includes(GEMINI) ? new Response() : Response.json(PRODUCTS) })
+    network.mockImplementation(async (url, options) => {
+      new Headers(options?.headers)
+      return String(url).includes(GEMINI) ? new Response() : Response.json(PRODUCTS)
+    })
 
     const response = await askWithoutWaiting()
 
@@ -235,9 +283,18 @@ describe('POST /api/chat', () => {
   })
 
   it.each([
-    ['Gemini runs out of quota', async (url: unknown) => String(url).includes(GEMINI) ? new Response(`quota ${SECRET}`, { status: 429 }) : Response.json(PRODUCTS)],
+    [
+      'Gemini runs out of quota',
+      async (url: unknown) =>
+        String(url).includes(GEMINI) ? new Response(`quota ${SECRET}`, { status: 429 }) : Response.json(PRODUCTS),
+    ],
     ['the database fails', async () => new Response(null, { status: 500 })],
-    ['the network fails', async () => { throw new TypeError('fetch failed') }],
+    [
+      'the network fails',
+      async () => {
+        throw new TypeError('fetch failed')
+      },
+    ],
   ])('hides the details when %s', async (_case, respond) => {
     network.mockImplementation(respond)
 

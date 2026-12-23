@@ -1,7 +1,11 @@
 import { ROUTE } from '@/shared/config/routes'
 import type { IconName } from '@/shared/ui/icons'
 
-export interface NavLink { name: string, label: string, icon: IconName }
+export interface NavLink {
+  name: string
+  label: string
+  icon: IconName
+}
 
 export const STORE_LINKS: NavLink[] = [
   { name: ROUTE.HOME, label: 'Inicio', icon: 'house' },

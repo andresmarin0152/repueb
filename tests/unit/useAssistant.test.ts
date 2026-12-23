@@ -4,7 +4,9 @@ import { SPECIALIST } from '@/modules/assistant/assistant.types'
 import { useAssistant } from '@/modules/assistant/useAssistant'
 
 describe('useAssistant', () => {
-  beforeEach(() => { vi.useFakeTimers() })
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
@@ -37,18 +39,30 @@ describe('useAssistant', () => {
 
   it('prefers ideas that were not shown before', async () => {
     const { ask, messages } = useAssistant()
-    vi.spyOn(assistantAdapter, 'ask').mockResolvedValue({ specialist: SPECIALIST.HOST, text: 'Listo', skus: [], suggestions: ['¿Me sirve otra?', '¿Y para secadora?'] })
+    vi.spyOn(assistantAdapter, 'ask').mockResolvedValue({
+      specialist: SPECIALIST.HOST,
+      text: 'Listo',
+      skus: [],
+      suggestions: ['¿Me sirve otra?', '¿Y para secadora?'],
+    })
 
     for (const question of ['Hola', 'Otra vez']) await ask(question)
 
-    const [first, second] = messages.value.filter((message) => message.text === 'Listo').map((message) => message.suggestions ?? [])
+    const [first, second] = messages.value
+      .filter((message) => message.text === 'Listo')
+      .map((message) => message.suggestions ?? [])
     expect(first).toEqual(['¿Me sirve otra?', '¿Y para secadora?'])
     expect(second?.some((idea) => first?.includes(idea))).toBe(false)
   })
 
   it('still offers ideas in a long conversation, never one already asked', async () => {
     const { ask, messages } = useAssistant()
-    vi.spyOn(assistantAdapter, 'ask').mockResolvedValue({ specialist: SPECIALIST.HOST, text: 'Sigamos', skus: [], suggestions: [] })
+    vi.spyOn(assistantAdapter, 'ask').mockResolvedValue({
+      specialist: SPECIALIST.HOST,
+      text: 'Sigamos',
+      skus: [],
+      suggestions: [],
+    })
     const asked: string[] = []
 
     for (let turn = 0; turn < 8; turn++) {
@@ -57,8 +71,12 @@ describe('useAssistant', () => {
       await ask(question)
     }
 
-    const offered = messages.value.filter((message) => message.text === 'Sigamos').map((message) => message.suggestions ?? [])
+    const offered = messages.value
+      .filter((message) => message.text === 'Sigamos')
+      .map((message) => message.suggestions ?? [])
     expect(offered.map((ideas) => ideas.length)).toEqual(Array(8).fill(2))
-    offered.forEach((ideas, turn) => { expect(ideas.filter((idea) => asked.slice(0, turn + 1).includes(idea))).toEqual([]) })
+    offered.forEach((ideas, turn) => {
+      expect(ideas.filter((idea) => asked.slice(0, turn + 1).includes(idea))).toEqual([])
+    })
   })
 })

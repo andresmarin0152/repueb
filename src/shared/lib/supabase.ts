@@ -10,4 +10,4 @@ const connect = async () => {
   return createClient(url, key, { auth: { persistSession: false } })
 }
 
-export const supabase = () => client ??= connect()
+export const supabase = () => (client ??= connect())

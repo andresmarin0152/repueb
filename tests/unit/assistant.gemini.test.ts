@@ -40,7 +40,14 @@ describe('Gemini assistant', () => {
     await ask(QUESTION)
 
     const body = JSON.parse(String(network.mock.calls[0]?.[1]?.body))
-    expect(body.history.map((turn: { text: string }) => turn.text)).toEqual(['Mensaje 3', 'Mensaje 4', 'Mensaje 5', 'Mensaje 6', 'Mensaje 7', 'Mensaje 8'])
+    expect(body.history.map((turn: { text: string }) => turn.text)).toEqual([
+      'Mensaje 3',
+      'Mensaje 4',
+      'Mensaje 5',
+      'Mensaje 6',
+      'Mensaje 7',
+      'Mensaje 8',
+    ])
   })
 
   it('also asks Gemini when the visitor touches an idea', async () => {
@@ -55,7 +62,9 @@ describe('Gemini assistant', () => {
   it('cuts long messages of the history and sets a time limit', async () => {
     network.mockResolvedValue(Response.json(REPLY))
 
-    const answer = geminiAssistantAdapter.ask(QUESTION, SAMPLE_PRODUCTS, [{ author: AUTHOR.USER, text: 'a'.repeat(2000) }])
+    const answer = geminiAssistantAdapter.ask(QUESTION, SAMPLE_PRODUCTS, [
+      { author: AUTHOR.USER, text: 'a'.repeat(2000) },
+    ])
     await answer
 
     const options = network.mock.calls[0]?.[1]
@@ -66,7 +75,12 @@ describe('Gemini assistant', () => {
   it.each([
     ['the server rejects', async () => new Response(null, { status: 429 })],
     ['the answer has another format', async () => Response.json({ text: 'Hola' })],
-    ['there is no connection', async () => { throw new TypeError('offline') }],
+    [
+      'there is no connection',
+      async () => {
+        throw new TypeError('offline')
+      },
+    ],
   ])('falls back to the rules when %s', async (_case, respond) => {
     network.mockImplementation(respond)
 

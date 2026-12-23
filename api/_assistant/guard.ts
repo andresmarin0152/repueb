@@ -6,10 +6,18 @@ const IPV6_NETWORK_GROUPS = 4
 const JSON_TYPE = 'application/json'
 const UNKNOWN_VISITOR = 'unknown'
 
-export const STATUS = { BAD_REQUEST: 400, FORBIDDEN: 403, TOO_LARGE: 413, UNSUPPORTED_TYPE: 415, TOO_MANY: 429, BAD_GATEWAY: 502, UNAVAILABLE: 503 } as const
+export const STATUS = {
+  BAD_REQUEST: 400,
+  FORBIDDEN: 403,
+  TOO_LARGE: 413,
+  UNSUPPORTED_TYPE: 415,
+  TOO_MANY: 429,
+  BAD_GATEWAY: 502,
+  UNAVAILABLE: 503,
+} as const
 type Rejection = (typeof STATUS)[keyof typeof STATUS]
 
-const visits: { visitor: string, at: number }[] = []
+const visits: { visitor: string; at: number }[] = []
 
 const isSameOrigin = (request: Request) => {
   const origin = request.headers.get('origin')
@@ -42,16 +50,20 @@ export const readJson = async (request: Request): Promise<unknown> => {
       chunks.push(part.value)
     }
     return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  } catch {
+    return undefined
   }
-  catch { return undefined }
 }
 
 export const isOverLimit = (request: Request, now = Date.now()) => {
   const visitor = visitorOf(request)
   while (visits[0] && now - visits[0].at >= WINDOW_MS) visits.shift()
-  if (visits.length >= MAX_TOTAL || visits.filter((visit) => visit.visitor === visitor).length >= MAX_PER_VISITOR) return true
+  if (visits.length >= MAX_TOTAL || visits.filter((visit) => visit.visitor === visitor).length >= MAX_PER_VISITOR)
+    return true
   visits.push({ visitor, at: now })
   return false
 }
 
-export const resetLimits = () => { visits.length = 0 }
+export const resetLimits = () => {
+  visits.length = 0
+}

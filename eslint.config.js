@@ -12,9 +12,23 @@ export default defineConfig(
     files: ['src/**/*.{ts,vue}'],
     ignores: ['src/modules/*/adapters/**', 'src/shared/lib/supabase.ts'],
     rules: {
-      'no-restricted-imports': ['error', {
-        patterns: [{ group: ['@supabase/*', '@/shared/lib/supabase', '**/*.supabase.adapter', '**/*.sample.adapter', '**/*.sample-data'], message: 'Use the module adapter instead.' }],
-      }],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@supabase/*',
+                '@/shared/lib/supabase',
+                '**/*.supabase.adapter',
+                '**/*.sample.adapter',
+                '**/*.sample-data',
+              ],
+              message: 'Use the module adapter instead.',
+            },
+          ],
+        },
+      ],
     },
   },
 )

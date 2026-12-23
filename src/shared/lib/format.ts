@@ -8,4 +8,8 @@ export const formatDay = (date: Date) => day.format(date)
 export const formatPrice = (value: number) => pesos.format(value)
 export const formatDate = (iso: string) => moment.format(new Date(iso))
 export const formatUnits = (value: number) => `${value} ${value === 1 ? 'unidad' : 'unidades'}`
-export const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+export const normalize = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')

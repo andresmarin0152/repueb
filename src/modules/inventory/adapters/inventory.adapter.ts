@@ -8,4 +8,7 @@ export interface InventoryAdapter {
   registerMovement: (input: MovementInput) => Promise<Movement>
 }
 
-export const inventoryAdapter = pickAdapter<InventoryAdapter>({ sample: sampleInventoryAdapter, supabase: supabaseInventoryAdapter })
+export const inventoryAdapter = pickAdapter<InventoryAdapter>({
+  sample: sampleInventoryAdapter,
+  supabase: supabaseInventoryAdapter,
+})

@@ -5,7 +5,12 @@ import { answerQuestion } from '../../api/_assistant/orchestrator'
 import { TOOL } from '../../api/_assistant/tools'
 import { PRODUCTS } from './products'
 
-const call = (name: string, args: unknown): Step => ({ type: STEP.FUNCTION_CALL, id: `call-${name}`, name, arguments: args })
+const call = (name: string, args: unknown): Step => ({
+  type: STEP.FUNCTION_CALL,
+  id: `call-${name}`,
+  name,
+  arguments: args,
+})
 const delegate = (specialist: string) => [call('delegate', { specialist })]
 const answer = (text: string, skus: string[] = []) => [call('answer', { text, skus, suggestions: [] })]
 const searchBearing = [call(TOOL.SEARCH, { query: 'rodamiento 6206' })]
@@ -26,7 +31,12 @@ describe('answerQuestion', () => {
 
     const { reply } = await run(...turns)
 
-    await expect(reply).resolves.toEqual({ specialist: SPECIALIST.CATALOG, text: 'Quedan 34 unidades.', skus: ['TRA-202'], suggestions: [] })
+    await expect(reply).resolves.toEqual({
+      specialist: SPECIALIST.CATALOG,
+      text: 'Quedan 34 unidades.',
+      skus: ['TRA-202'],
+      suggestions: [],
+    })
   })
 
   it('returns the lookup to the model with the real price and stock', async () => {
@@ -60,7 +70,18 @@ describe('answerQuestion', () => {
 
     for (const [{ system, steps }] of generate.mock.calls) {
       expect(system).not.toContain('¿Cuánto vale el rodamiento?')
-      expect(steps[0]).toMatchObject({ type: STEP.USER_INPUT, content: [{ type: 'text', text: JSON.stringify({ history: [{ author: AUTHOR.USER, text: 'Hola' }], question: '¿Cuánto vale el rodamiento?' }) }] })
+      expect(steps[0]).toMatchObject({
+        type: STEP.USER_INPUT,
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              history: [{ author: AUTHOR.USER, text: 'Hola' }],
+              question: '¿Cuánto vale el rodamiento?',
+            }),
+          },
+        ],
+      })
     }
   })
 
@@ -96,7 +117,12 @@ describe('answerQuestion', () => {
   })
 
   it('asks for a correction when the answer has invented data', async () => {
-    const turns = [delegate(SPECIALIST.CATALOG), searchBearing, answer('Vale $ 1.000'), answer('Vale {precio:TRA-202}', ['TRA-202'])]
+    const turns = [
+      delegate(SPECIALIST.CATALOG),
+      searchBearing,
+      answer('Vale $ 1.000'),
+      answer('Vale {precio:TRA-202}', ['TRA-202']),
+    ]
 
     const { reply, generate } = await run(...turns)
 
@@ -107,7 +133,11 @@ describe('answerQuestion', () => {
   })
 
   it('keeps the lookups that arrive with a rejected answer', async () => {
-    const turns = [delegate(SPECIALIST.CATALOG), [...searchBearing, ...answer('Vale $ 1.000')], answer('Vale {precio:TRA-202}', ['TRA-202'])]
+    const turns = [
+      delegate(SPECIALIST.CATALOG),
+      [...searchBearing, ...answer('Vale $ 1.000')],
+      answer('Vale {precio:TRA-202}', ['TRA-202']),
+    ]
 
     const { reply } = await run(...turns)
 

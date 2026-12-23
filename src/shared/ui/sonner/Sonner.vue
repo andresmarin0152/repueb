@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import type { ToasterProps } from "vue-sonner"
-import AppIcon from "@/shared/ui/AppIcon.vue"
-import { cn } from "@/shared/lib/utils"
-import { Toaster as Sonner } from "vue-sonner"
+import type { ToasterProps } from 'vue-sonner'
+import AppIcon from '@/shared/ui/AppIcon.vue'
+import { cn } from '@/shared/lib/utils'
+import { Toaster as Sonner } from 'vue-sonner'
 
 const props = defineProps<ToasterProps>()
 </script>

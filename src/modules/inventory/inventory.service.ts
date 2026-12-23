@@ -1,4 +1,13 @@
-import { MANUAL_REASONS, MAX_QUANTITY, MAX_STOCK, MOVEMENT, REASONS, type Movement, type MovementInput, type MovementType } from './inventory.types'
+import {
+  MANUAL_REASONS,
+  MAX_QUANTITY,
+  MAX_STOCK,
+  MOVEMENT,
+  REASONS,
+  type Movement,
+  type MovementInput,
+  type MovementType,
+} from './inventory.types'
 
 type StockChange = Pick<MovementInput, 'reason' | 'quantity'>
 
@@ -11,17 +20,26 @@ export const nextStock = (current: number, { reason, quantity }: StockChange) =>
 }
 
 export const INVENTORY_ERROR = {
-  INVALID_QUANTITY: 'INVALID_QUANTITY', INSUFFICIENT_STOCK: 'INSUFFICIENT_STOCK', NO_CHANGE: 'NO_CHANGE', PRODUCT_NOT_FOUND: 'PRODUCT_NOT_FOUND', REASON_NOT_FOUND: 'REASON_NOT_FOUND', TOO_MANY_MOVEMENTS: 'TOO_MANY_MOVEMENTS', UNKNOWN: 'UNKNOWN',
+  INVALID_QUANTITY: 'INVALID_QUANTITY',
+  INSUFFICIENT_STOCK: 'INSUFFICIENT_STOCK',
+  NO_CHANGE: 'NO_CHANGE',
+  PRODUCT_NOT_FOUND: 'PRODUCT_NOT_FOUND',
+  REASON_NOT_FOUND: 'REASON_NOT_FOUND',
+  TOO_MANY_MOVEMENTS: 'TOO_MANY_MOVEMENTS',
+  UNKNOWN: 'UNKNOWN',
 } as const
 export type InventoryErrorCode = keyof typeof INVENTORY_ERROR
 
 export class InventoryError extends Error {
-  constructor(readonly code: InventoryErrorCode) { super(code) }
+  constructor(readonly code: InventoryErrorCode) {
+    super(code)
+  }
 }
 
 export const movementErrorCode = (current: number, change: StockChange): InventoryErrorCode | undefined => {
   const minimum = REASONS[change.reason].type === MOVEMENT.ADJUST ? 0 : 1
-  if (!Number.isInteger(change.quantity) || change.quantity < minimum || change.quantity > MAX_QUANTITY) return INVENTORY_ERROR.INVALID_QUANTITY
+  if (!Number.isInteger(change.quantity) || change.quantity < minimum || change.quantity > MAX_QUANTITY)
+    return INVENTORY_ERROR.INVALID_QUANTITY
   const next = nextStock(current, change)
   if (next < 0) return INVENTORY_ERROR.INSUFFICIENT_STOCK
   if (next > MAX_STOCK) return INVENTORY_ERROR.INVALID_QUANTITY

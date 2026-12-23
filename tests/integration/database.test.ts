@@ -8,7 +8,8 @@ import { INVENTORY_ERROR } from '@/modules/inventory/inventory.service'
 import { MOVEMENT, REASON, REASONS } from '@/modules/inventory/inventory.types'
 
 const { VITE_SUPABASE_URL: url = '', VITE_SUPABASE_PUBLISHABLE_KEY: key = '' } = import.meta.env
-if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(url)) throw new Error('Integration tests write data, so they only run against the local database. See README.md.')
+if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(url))
+  throw new Error('Integration tests write data, so they only run against the local database. See README.md.')
 
 const DATABASE_TYPE = { [MOVEMENT.IN]: 'in', [MOVEMENT.OUT]: 'out', [MOVEMENT.ADJUST]: 'adjustment' }
 const PERMISSION_DENIED = '42501'
@@ -16,16 +17,21 @@ const FULFILLED = 'fulfilled'
 
 const visitor = createClient(url, key, { auth: { persistSession: false } })
 const { fetchMovements, registerMovement } = supabaseInventoryAdapter
-const stockOf = async (sku: string) => (await supabaseCatalogAdapter.fetchProducts()).find((item) => item.sku === sku)!.stock
-const count = (sku: string, quantity: number) => registerMovement({ sku, reason: REASON.COUNT, quantity }).catch(() => undefined)
+const stockOf = async (sku: string) =>
+  (await supabaseCatalogAdapter.fetchProducts()).find((item) => item.sku === sku)!.stock
+const count = (sku: string, quantity: number) =>
+  registerMovement({ sku, reason: REASON.COUNT, quantity }).catch(() => undefined)
 
-const restoreStock = async () => { for (const { sku, stock } of SAMPLE_PRODUCTS) await count(sku, stock) }
+const restoreStock = async () => {
+  for (const { sku, stock } of SAMPLE_PRODUCTS) await count(sku, stock)
+}
 
 afterAll(restoreStock)
 
-const inOrder = (products: Product[]) => products
-  .map((item) => ({ ...item, equipment: [...item.equipment].sort(), symptoms: [...item.symptoms].sort() }))
-  .sort((a, b) => a.sku.localeCompare(b.sku))
+const inOrder = (products: Product[]) =>
+  products
+    .map((item) => ({ ...item, equipment: [...item.equipment].sort(), symptoms: [...item.symptoms].sort() }))
+    .sort((a, b) => a.sku.localeCompare(b.sku))
 
 describe('reading', () => {
   it('returns the same catalog as the sample adapter', async () => {
@@ -37,7 +43,11 @@ describe('reading', () => {
   })
 
   it('knows the same reasons as the app', async () => {
-    const expected = Object.entries(REASONS).map(([slug, { label, type }]) => ({ slug, name: label, type: DATABASE_TYPE[type] }))
+    const expected = Object.entries(REASONS).map(([slug, { label, type }]) => ({
+      slug,
+      name: label,
+      type: DATABASE_TYPE[type],
+    }))
 
     const { data } = await visitor.from('movement_reasons').select('slug, name, type')
 
@@ -100,7 +110,11 @@ describe('security', () => {
   ])('a visitor cannot write to %s', async (tableName, change) => {
     const table = () => visitor.from(tableName)
 
-    const attempts = await Promise.all([table().insert(change), table().update(change).eq('id', 1), table().delete().eq('id', 1)])
+    const attempts = await Promise.all([
+      table().insert(change),
+      table().update(change).eq('id', 1),
+      table().delete().eq('id', 1),
+    ])
 
     expect(attempts.map(({ error }) => error?.code)).toEqual([PERMISSION_DENIED, PERMISSION_DENIED, PERMISSION_DENIED])
   })

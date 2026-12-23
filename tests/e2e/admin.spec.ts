@@ -51,6 +51,8 @@ test('an administrator restocks a sold out part', async ({ page }) => {
     await expect(row).toHaveCount(0)
     await page.getByRole('link', { name: 'Historial', exact: true }).filter({ visible: true }).click()
     await expect(page).toHaveURL(/\/admin\/historial$/)
-    await expect(page.getByRole('main').getByRole('listitem').first()).toContainText(/Rodamiento abierto de bolas.*Devolución.*\+12.*Quedan 12/s)
+    await expect(page.getByRole('main').getByRole('listitem').first()).toContainText(
+      /Rodamiento abierto de bolas.*Devolución.*\+12.*Quedan 12/s,
+    )
   })
 })

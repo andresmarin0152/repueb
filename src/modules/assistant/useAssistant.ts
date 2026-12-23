@@ -6,9 +6,14 @@ import { VOICE } from './assistant.voice'
 
 const open = ref(false)
 const thinking = ref(false)
-const messages = ref<ChatMessage[]>([{ id: 0, author: AUTHOR.ASSISTANT, text: VOICE.welcome(), suggestions: SUGGESTIONS }])
+const messages = ref<ChatMessage[]>([
+  { id: 0, author: AUTHOR.ASSISTANT, text: VOICE.welcome(), suggestions: SUGGESTIONS },
+])
 
-const toTurn = ({ author, text, skus }: ChatMessage): ChatTurn => ({ author, text: skus?.length ? `[${skus.join(', ')}] ${text}` : text })
+const toTurn = ({ author, text, skus }: ChatMessage): ChatTurn => ({
+  author,
+  text: skus?.length ? `[${skus.join(', ')}] ${text}` : text,
+})
 
 export const useAssistant = () => {
   const { products, whenLoaded } = useCatalog()
@@ -26,9 +31,11 @@ export const useAssistant = () => {
       const shown = messages.value.flatMap((message) => message.suggestions ?? [])
       const asked = messages.value.filter(({ author }) => author === AUTHOR.USER).map((message) => message.text)
       push({ author: AUTHOR.ASSISTANT, ...reply, suggestions: freshIdeas(reply.suggestions, shown, asked) })
+    } catch {
+      push({ author: AUTHOR.ASSISTANT, text: VOICE.error, suggestions: [text] })
+    } finally {
+      thinking.value = false
     }
-    catch { push({ author: AUTHOR.ASSISTANT, text: VOICE.error, suggestions: [text] }) }
-    finally { thinking.value = false }
   }
   return { open, thinking, messages, ask }
 }

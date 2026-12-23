@@ -7,4 +7,7 @@ export interface CatalogAdapter {
   fetchProducts: () => Promise<Product[]>
 }
 
-export const catalogAdapter = pickAdapter<CatalogAdapter>({ sample: sampleCatalogAdapter, supabase: supabaseCatalogAdapter })
+export const catalogAdapter = pickAdapter<CatalogAdapter>({
+  sample: sampleCatalogAdapter,
+  supabase: supabaseCatalogAdapter,
+})

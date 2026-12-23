@@ -35,9 +35,11 @@ Suggestions: ${LIMIT.SUGGESTIONS} different questions that this person would nat
 
 const prompt = (role: string) => `${RULES}\n\n${role}\n${ANSWER}`
 
-export const SPECIALISTS: Record<Specialist, { prompt: string, tools: ToolName[] }> = {
+export const SPECIALISTS: Record<Specialist, { prompt: string; tools: ToolName[] }> = {
   catalogo: {
-    prompt: prompt('You are the catalog specialist. If the question is about price or availability, answer it with the marks. If a part is sold out, look for one of the same kind with stock and ask the user to compare measurements.'),
+    prompt: prompt(
+      'You are the catalog specialist. If the question is about price or availability, answer it with the marks. If a part is sold out, look for one of the same kind with stock and ask the user to compare measurements.',
+    ),
     tools: [TOOL.SEARCH, TOOL.DETAIL],
   },
   inventario: {
@@ -45,11 +47,15 @@ export const SPECIALISTS: Record<Specialist, { prompt: string, tools: ToolName[]
     tools: [TOOL.STATUS, TOOL.DETAIL],
   },
   diagnostico: {
-    prompt: prompt('You are the diagnosis specialist. Suggest which parts to check first and why, only among those the symptom tool returned. If it returned none, say you do not know that failure and ask for more details. Remind the user, in a few words, to turn off and unplug the machine, or to confirm the cause with a technician.'),
+    prompt: prompt(
+      'You are the diagnosis specialist. Suggest which parts to check first and why, only among those the symptom tool returned. If it returned none, say you do not know that failure and ask for more details. Remind the user, in a few words, to turn off and unplug the machine, or to confirm the cause with a technician.',
+    ),
     tools: [TOOL.SYMPTOM, TOOL.SEARCH],
   },
   anfitrion: {
-    prompt: prompt('You are the host. Greet, thank, or give maintenance ideas. For ideas, search "filtro", "limpieza" or "sello" and use only what the description and specifications of those parts say.'),
+    prompt: prompt(
+      'You are the host. Greet, thank, or give maintenance ideas. For ideas, search "filtro", "limpieza" or "sello" and use only what the description and specifications of those parts say.',
+    ),
     tools: [TOOL.SEARCH],
   },
 }

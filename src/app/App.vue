@@ -15,7 +15,12 @@ const isPanel = computed(() => Boolean(route.meta.admin))
 
 <template>
   <SiteHeader v-if="!isPanel" />
-  <component :is="isPanel ? 'div' : 'main'" class="min-h-dvh"><RouterView v-slot="{ Component, route: current }"><Transition name="page" mode="out-in"><div :key="current.meta.admin ? ADMIN_KEY : current.path"><component :is="Component" /></div></Transition></RouterView></component>
+  <component :is="isPanel ? 'div' : 'main'" class="min-h-dvh"
+    ><RouterView v-slot="{ Component, route: current }"
+      ><Transition name="page" mode="out-in"
+        ><div :key="current.meta.admin ? ADMIN_KEY : current.path">
+          <component :is="Component" /></div></Transition></RouterView
+  ></component>
   <SiteFooter v-if="!isPanel" />
   <MobileNav />
   <AssistantPanel />

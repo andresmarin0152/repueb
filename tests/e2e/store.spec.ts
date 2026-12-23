@@ -24,7 +24,10 @@ test('a visitor browses one category', async ({ page }) => {
     await page.goto('/')
   })
   await when('the visitor chooses the seals category', async () => {
-    await page.getByRole('main').getByRole('button', { name: /^Sellos/ }).click()
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: /^Sellos/ })
+      .click()
   })
   await then('the catalog shows only its 2 parts', async () => {
     await expect(page).toHaveURL(/catalogo/)
@@ -85,9 +88,16 @@ test('Nayita shows an answer written with AI', async ({ page }) => {
   const chat = page.getByRole('dialog')
 
   await given('the chat open and Gemini available', async () => {
-    await page.route('**/api/chat', (route) => route.fulfill({
-      json: { specialist: 'catalogo', text: 'Sí, le sirve para la de 20 kg.', skus: ['TRA-202'], suggestions: ['¿Y cuántos necesito?'] },
-    }))
+    await page.route('**/api/chat', (route) =>
+      route.fulfill({
+        json: {
+          specialist: 'catalogo',
+          text: 'Sí, le sirve para la de 20 kg.',
+          skus: ['TRA-202'],
+          suggestions: ['¿Y cuántos necesito?'],
+        },
+      }),
+    )
     await page.goto('/')
     await page.getByRole('button', { name: /Pregúntele a Nayita/ }).click()
     await expect(chat).toContainText('No escriba datos personales')

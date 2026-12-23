@@ -8,12 +8,21 @@ export const vReveal: Directive<HTMLElement, number | undefined> = {
   mounted(el, { value: delay = 0 }) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     el.style.opacity = '0'
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) return
-      observer.disconnect()
-      el.style.opacity = ''
-      el.animate([{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'none' }], { duration: DURATION_MS, delay, easing: EASING, fill: 'backwards' })
-    }, { threshold: 0.08 })
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        observer.disconnect()
+        el.style.opacity = ''
+        el.animate(
+          [
+            { opacity: 0, transform: 'translateY(28px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: DURATION_MS, delay, easing: EASING, fill: 'backwards' },
+        )
+      },
+      { threshold: 0.08 },
+    )
     observer.observe(el)
     observers.set(el, observer)
   },

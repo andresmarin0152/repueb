@@ -6,7 +6,13 @@ const VIEW = 'product_catalog'
 
 export const supabaseCatalogAdapter: CatalogAdapter = {
   fetchProducts: async () => {
-    const { data, error } = await (await supabase()).from(VIEW).select().order('sku').overrideTypes<ProductRow[], { merge: false }>()
+    const { data, error } = await (
+      await supabase()
+    )
+      .from(VIEW)
+      .select()
+      .order('sku')
+      .overrideTypes<ProductRow[], { merge: false }>()
     if (error) throw error
     return data.map(toProduct)
   },

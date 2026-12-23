@@ -12,7 +12,9 @@ const askGemini = async (question: string, history: ChatTurn[]) => {
     signal: AbortSignal.timeout(TIMEOUT_MS),
     body: JSON.stringify({
       question,
-      history: history.slice(-LIMIT.HISTORY_TURNS).map(({ author, text }) => ({ author, text: text.slice(0, LIMIT.HISTORY_TEXT) })),
+      history: history
+        .slice(-LIMIT.HISTORY_TURNS)
+        .map(({ author, text }) => ({ author, text: text.slice(0, LIMIT.HISTORY_TEXT) })),
     }),
   })
   const reply = response.ok ? parseChatReply(await response.json()) : undefined
@@ -22,7 +24,10 @@ const askGemini = async (question: string, history: ChatTurn[]) => {
 
 export const geminiAssistantAdapter: AssistantAdapter = {
   ask: async (question, products, history) => {
-    try { return await askGemini(question, history) }
-    catch { return rulesAssistantAdapter.ask(question, products, history) }
+    try {
+      return await askGemini(question, history)
+    } catch {
+      return rulesAssistantAdapter.ask(question, products, history)
+    }
   },
 }

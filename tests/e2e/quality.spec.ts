@@ -11,7 +11,9 @@ for (const path of PAGES) {
     const errors: string[] = []
 
     await given('a screen that records every browser error', async () => {
-      page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text())
+      })
       page.on('pageerror', (error) => errors.push(error.message))
       if (isMobile) await page.setViewportSize(NARROWEST_PHONE)
     })

@@ -9,14 +9,23 @@ import { runTool, TOOLS, type ToolName } from './tools.js'
 const MAX_ROUNDS = 4
 const MAX_CALLS_PER_ROUND = 3
 
-const CORRECTION = 'Write the answer again. Prices and units only with marks of parts returned by the tools, no other amounts, references, links or figures above 999. Fill every field.'
+const CORRECTION =
+  'Write the answer again. Prices and units only with marks of parts returned by the tools, no other amounts, references, links or figures above 999. Fill every field.'
 
 const DELEGATE: FunctionTool = {
-  type: 'function', name: 'delegate', description: 'Sends the question to one specialist.',
-  parameters: { type: 'object', properties: { specialist: { type: 'string', enum: Object.values(SPECIALIST) } }, required: ['specialist'] },
+  type: 'function',
+  name: 'delegate',
+  description: 'Sends the question to one specialist.',
+  parameters: {
+    type: 'object',
+    properties: { specialist: { type: 'string', enum: Object.values(SPECIALIST) } },
+    required: ['specialist'],
+  },
 }
 const ANSWER: FunctionTool = {
-  type: 'function', name: 'answer', description: 'Sends the final answer to the user.',
+  type: 'function',
+  name: 'answer',
+  description: 'Sends the final answer to the user.',
   parameters: {
     type: 'object',
     properties: {
@@ -28,7 +37,11 @@ const ANSWER: FunctionTool = {
   },
 }
 
-export interface OrchestratorServices { generate: Generate, products: CatalogProduct[], signal: AbortSignal }
+export interface OrchestratorServices {
+  generate: Generate
+  products: CatalogProduct[]
+  signal: AbortSignal
+}
 
 const chooseSpecialist = async (question: Step, { generate, signal }: OrchestratorServices): Promise<Specialist> => {
   const steps = await generate({ system: ROUTER_PROMPT, steps: [question], tools: [DELEGATE] }, signal)
@@ -37,7 +50,10 @@ const chooseSpecialist = async (question: Step, { generate, signal }: Orchestrat
   return specialist
 }
 
-export const answerQuestion = async ({ question, history }: ChatRequest, services: OrchestratorServices): Promise<ChatReply> => {
+export const answerQuestion = async (
+  { question, history }: ChatRequest,
+  services: OrchestratorServices,
+): Promise<ChatReply> => {
   const input = userInput(JSON.stringify({ history, question }))
   const specialist = await chooseSpecialist(input, services)
   const { prompt, tools } = SPECIALISTS[specialist]
@@ -53,8 +69,9 @@ export const answerQuestion = async ({ question, history }: ChatRequest, service
 
     const answer = calls.find((call) => call.name === ANSWER.name)
     if (answer) {
-      try { return checkAnswer(specialist, answer.arguments, seen) }
-      catch (error) {
+      try {
+        return checkAnswer(specialist, answer.arguments, seen)
+      } catch (error) {
         if (!(error instanceof AssistantError)) throw error
         failure = error.message
       }

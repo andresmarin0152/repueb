@@ -3,9 +3,16 @@ import type { CategoryId, EquipmentId, Product } from '../catalog.types'
 type MachineType = 'washer' | 'dryer'
 
 export interface ProductRow {
-  sku: string, name: string, category: CategoryId, photo_key: string, price_cop: number, stock: number, min_stock: number, description: string
-  machines: { type: MachineType, capacity_kg: number }[]
-  specifications: { name: string, value: string }[]
+  sku: string
+  name: string
+  category: CategoryId
+  photo_key: string
+  price_cop: number
+  stock: number
+  min_stock: number
+  description: string
+  machines: { type: MachineType; capacity_kg: number }[]
+  specifications: { name: string; value: string }[]
   symptoms: string[]
 }
 

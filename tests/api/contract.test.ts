@@ -29,7 +29,12 @@ describe('parseChatRequest', () => {
 
 describe('parseChatReply', () => {
   it('keeps only valid references and suggestions, without repeats', () => {
-    const answer = { specialist: SPECIALIST.CATALOG, text: 'Listo', skus: ['A', 'A', 7], suggestions: ['¿Y otro?', '', 'x'.repeat(LIMIT.SUGGESTION_TEXT + 1)] }
+    const answer = {
+      specialist: SPECIALIST.CATALOG,
+      text: 'Listo',
+      skus: ['A', 'A', 7],
+      suggestions: ['¿Y otro?', '', 'x'.repeat(LIMIT.SUGGESTION_TEXT + 1)],
+    }
 
     const reply = parseChatReply(answer)
 

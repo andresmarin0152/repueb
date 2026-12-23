@@ -24,10 +24,13 @@ export const POST = async (request: Request): Promise<Response> => {
   try {
     const signal = AbortSignal.timeout(TIMEOUT_MS)
     const products = await createCatalog(VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY)(signal)
-    const reply = await answerQuestion(chat, { generate: createGemini(GEMINI_API_KEY, [GEMINI_MODEL || DEFAULT_MODEL, BACKUP_MODEL]), products, signal })
+    const reply = await answerQuestion(chat, {
+      generate: createGemini(GEMINI_API_KEY, [GEMINI_MODEL || DEFAULT_MODEL, BACKUP_MODEL]),
+      products,
+      signal,
+    })
     return Response.json(reply, { headers: { 'cache-control': 'no-store' } })
-  }
-  catch (error) {
+  } catch (error) {
     console.error('Assistant failed:', describeError(error))
     return reject(STATUS.BAD_GATEWAY)
   }

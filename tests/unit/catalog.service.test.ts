@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { CATEGORY, EQUIPMENT, SORT, STOCK_STATUS, type ProductFilters } from '@/modules/catalog'
 import { SAMPLE_PRODUCTS } from '@/modules/catalog/adapters/catalog.sample-data'
-import { emptyFilters, filterProducts, matchesQuery, relatedProducts, stockStatus } from '@/modules/catalog/catalog.service'
+import {
+  emptyFilters,
+  filterProducts,
+  matchesQuery,
+  relatedProducts,
+  stockStatus,
+} from '@/modules/catalog/catalog.service'
 
 const filtersWith = (changes: Partial<ProductFilters>): ProductFilters => ({ ...emptyFilters(), ...changes })
 const filteredSkus = (filters: ProductFilters) => filterProducts(SAMPLE_PRODUCTS, filters).map((item) => item.sku)
@@ -51,8 +57,16 @@ describe('filterProducts', () => {
 
   it.each<[string, Partial<ProductFilters>, string[]]>([
     ['ignores accents', { query: 'reten' }, ['SEL-401']],
-    ['adds up the options of one filter', { categories: [CATEGORY.SEALS, CATEGORY.DRYING] }, ['SEC-501', 'SEC-502', 'SEL-401', 'SEL-402']],
-    ['crosses different filters', { categories: [CATEGORY.SEALS, CATEGORY.DRYING], equipment: [EQUIPMENT.DRYER_50] }, ['SEC-501', 'SEL-402']],
+    [
+      'adds up the options of one filter',
+      { categories: [CATEGORY.SEALS, CATEGORY.DRYING] },
+      ['SEC-501', 'SEC-502', 'SEL-401', 'SEL-402'],
+    ],
+    [
+      'crosses different filters',
+      { categories: [CATEGORY.SEALS, CATEGORY.DRYING], equipment: [EQUIPMENT.DRYER_50] },
+      ['SEC-501', 'SEL-402'],
+    ],
     ['filters by stock status', { statuses: [STOCK_STATUS.OUT] }, ['SEC-502', 'TRA-204']],
     ['filters by price range', { price: [0, 41_000] }, ['SEL-401', 'TRA-204']],
   ])('%s', (_case, changes, expected) => {

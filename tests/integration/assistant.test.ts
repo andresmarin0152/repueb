@@ -11,6 +11,8 @@ describe('assistant tools with the real catalog', () => {
     const { result } = runTool(TOOL.DETAIL, { sku: 'TRA-202' }, products)
 
     expect(products).toHaveLength(15)
-    expect(result.products).toEqual([expect.objectContaining({ sku: 'TRA-202', name: 'Rodamiento 6206', price_cop: expect.any(Number), stock: 34 })])
+    expect(result.products).toEqual([
+      expect.objectContaining({ sku: 'TRA-202', name: 'Rodamiento 6206', price_cop: expect.any(Number), stock: 34 }),
+    ])
   })
 })

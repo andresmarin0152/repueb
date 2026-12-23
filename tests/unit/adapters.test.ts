@@ -9,8 +9,18 @@ import { REASON } from '@/modules/inventory/inventory.types'
 describe('toProduct', () => {
   it('maps a database row to the product the app uses', () => {
     const row: ProductRow = {
-      sku: 'AAA-001', name: 'Pieza', category: 'sellos', photo_key: 'reten', price_cop: 1000, stock: 2, min_stock: 1, description: 'Prueba',
-      machines: [{ type: 'washer', capacity_kg: 20 }, { type: 'dryer', capacity_kg: 50 }],
+      sku: 'AAA-001',
+      name: 'Pieza',
+      category: 'sellos',
+      photo_key: 'reten',
+      price_cop: 1000,
+      stock: 2,
+      min_stock: 1,
+      description: 'Prueba',
+      machines: [
+        { type: 'washer', capacity_kg: 20 },
+        { type: 'dryer', capacity_kg: 50 },
+      ],
       specifications: [{ name: 'Material', value: 'Caucho' }],
       symptoms: ['gotea'],
     }
@@ -18,7 +28,14 @@ describe('toProduct', () => {
     const product = toProduct(row)
 
     expect(product).toEqual({
-      sku: 'AAA-001', name: 'Pieza', category: 'sellos', photo: 'reten', price: 1000, stock: 2, minStock: 1, description: 'Prueba',
+      sku: 'AAA-001',
+      name: 'Pieza',
+      category: 'sellos',
+      photo: 'reten',
+      price: 1000,
+      stock: 2,
+      minStock: 1,
+      description: 'Prueba',
       equipment: ['lavadora-20', 'secadora-50'],
       specs: [['Material', 'Caucho']],
       symptoms: ['gotea'],

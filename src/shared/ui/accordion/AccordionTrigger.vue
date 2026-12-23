@@ -1,17 +1,14 @@
 <script setup lang="ts">
-import type { AccordionTriggerProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
-import AppIcon from "@/shared/ui/AppIcon.vue"
-import { reactiveOmit } from "@vueuse/core"
-import { cn } from "@/shared/lib/utils"
-import {
-  AccordionHeader,
-  AccordionTrigger,
-} from "reka-ui"
+import type { AccordionTriggerProps } from 'reka-ui'
+import type { HTMLAttributes } from 'vue'
+import AppIcon from '@/shared/ui/AppIcon.vue'
+import { reactiveOmit } from '@vueuse/core'
+import { cn } from '@/shared/lib/utils'
+import { AccordionHeader, AccordionTrigger } from 'reka-ui'
 
-const props = defineProps<AccordionTriggerProps & { class?: HTMLAttributes["class"] }>()
+const props = defineProps<AccordionTriggerProps & { class?: HTMLAttributes['class'] }>()
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, 'class')
 </script>
 
 <template>
@@ -28,7 +25,8 @@ const delegatedProps = reactiveOmit(props, "class")
     >
       <slot />
       <slot name="icon">
-        <AppIcon name="chevron-down"
+        <AppIcon
+          name="chevron-down"
           class="text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-200"
         />
       </slot>

@@ -22,8 +22,12 @@ const followSuggestions = async (start: string[]) => {
 }
 
 describe('rules assistant', () => {
-  beforeEach(() => { vi.useFakeTimers() })
-  afterEach(() => { vi.useRealTimers() })
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
   it.each([
     ['¿Para qué sirve SEC-502?', SPECIALIST.CATALOG, ['SEC-502']],
