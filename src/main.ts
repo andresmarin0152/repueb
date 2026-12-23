@@ -6,4 +6,5 @@ import './assets/main.css'
 
 config.autoAddCss = false
 const app = createApp(App).use(router)
-router.isReady().then(() => app.mount('#app'))
+const mount = () => app.mount('#app')
+router.isReady().then(mount, mount)
