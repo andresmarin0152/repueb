@@ -1,4 +1,4 @@
-import { supabase } from '@/shared/lib/supabase'
+import { supabase, timeLimit } from '@/shared/lib/supabase'
 import type { CatalogAdapter } from './catalog.adapter'
 import { toProduct, type ProductRow } from './catalog.mapper'
 
@@ -12,6 +12,7 @@ export const supabaseCatalogAdapter: CatalogAdapter = {
       .from(VIEW)
       .select()
       .order('sku')
+      .abortSignal(timeLimit())
       .overrideTypes<ProductRow[], { merge: false }>()
     if (error) throw error
     return data.map(toProduct)

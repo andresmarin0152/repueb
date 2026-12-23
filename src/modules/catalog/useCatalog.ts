@@ -1,4 +1,5 @@
 import { computed, reactive, ref } from 'vue'
+import { usePagination } from '@/shared/lib/pagination'
 import { catalogAdapter } from './adapters/catalog.adapter'
 import { emptyFilters, filterProducts } from './catalog.service'
 import { PRICE_LIMIT, type Product, type ProductFilters } from './catalog.types'
@@ -16,13 +17,20 @@ const load = async () => {
     products.value = await catalogAdapter.fetchProducts()
   } catch {
     failed.value = true
-    request = undefined
   } finally {
     loading.value = false
   }
 }
 
+const refreshStock = async () => {
+  for (const { sku, stock } of await catalogAdapter.fetchProducts()) {
+    const product = findProduct(sku)
+    if (product) product.stock = stock
+  }
+}
+
 const results = computed(() => filterProducts(products.value, filters))
+const { page, pageItems } = usePagination(results, filters)
 const priceChanged = computed(() => filters.price[0] > PRICE_LIMIT.MIN || filters.price[1] < PRICE_LIMIT.MAX)
 const activeCount = computed(
   () =>
@@ -41,6 +49,7 @@ export const useCatalog = () => {
     request = load()
   }
   const whenLoaded = async () => {
+    if (failed.value) retry()
     await request
     if (failed.value) throw new Error('The catalog could not be loaded')
   }
@@ -51,10 +60,13 @@ export const useCatalog = () => {
     whenLoaded,
     filters,
     results,
+    page,
+    pageItems,
     activeCount,
     priceChanged,
     applyFilters,
     findProduct,
+    refreshStock,
     retry,
   }
 }

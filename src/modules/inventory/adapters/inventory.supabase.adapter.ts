@@ -1,4 +1,4 @@
-import { supabase } from '@/shared/lib/supabase'
+import { supabase, timeLimit } from '@/shared/lib/supabase'
 import { INVENTORY_ERROR, InventoryError, type InventoryErrorCode } from '../inventory.service'
 import type { Movement, ReasonId } from '../inventory.types'
 import type { InventoryAdapter } from './inventory.adapter'
@@ -36,6 +36,7 @@ export const supabaseInventoryAdapter: InventoryAdapter = {
       .select()
       .order('id', { ascending: false })
       .limit(HISTORY_LIMIT)
+      .abortSignal(timeLimit())
       .overrideTypes<MovementRow[], { merge: false }>()
     if (error) throw error
     return data.map(toMovement)
@@ -45,6 +46,7 @@ export const supabaseInventoryAdapter: InventoryAdapter = {
       await supabase()
     )
       .rpc(REGISTER, { p_sku: sku, p_reason: reason, p_quantity: quantity })
+      .abortSignal(timeLimit())
       .single<MovementRow>()
     if (error) throw new InventoryError(isKnownCode(error.message) ? error.message : INVENTORY_ERROR.UNKNOWN)
     return toMovement(data)

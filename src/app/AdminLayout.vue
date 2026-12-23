@@ -59,7 +59,9 @@ const ITEM =
           class="overflow-hidden max-[360px]:w-9 lg:hidden"
           ><BrandLogo
         /></RouterLink>
-        <div class="flex items-center gap-4"><StockAlerts /><RoleSwitch /></div>
+        <div class="flex items-center gap-4">
+          <StockAlerts v-if="!failed && !catalog.loading.value" /><RoleSwitch />
+        </div>
       </header>
       <main
         class="min-h-[calc(100dvh-5.25rem)] rounded-t-3xl bg-background p-5 text-foreground max-lg:pb-28 lg:rounded-3xl lg:p-7"

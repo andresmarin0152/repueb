@@ -1,6 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { ENV } from '@/shared/config/env'
 
+const TIME_LIMIT_MS = 10_000
+
+export const timeLimit = () => AbortSignal.timeout(TIME_LIMIT_MS)
+
 let client: Promise<SupabaseClient> | undefined
 
 const connect = async () => {
