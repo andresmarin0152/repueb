@@ -4,6 +4,8 @@ Catálogo de repuestos para lavandería industrial, con control de existencias y
 
 Prueba técnica de **Andres Felipe Marin Monsalve** para **Lavanti** (Desarrollador Full Stack Junior).
 
+**App en línea:** [repueb.vercel.app](https://repueb.vercel.app)
+
 ![Inicio de la tienda](docs/images/tienda.png)
 
 ## Contenido
@@ -26,7 +28,7 @@ Prueba técnica de **Andres Felipe Marin Monsalve** para **Lavanti** (Desarrolla
 | Ver existencias y simular una salida o un ajuste | Compra simulada en la tienda; entradas, salidas y conteos en el panel | Listo |
 | Chatbot con Gemini sobre referencias, precios y disponibilidad | Nayita consulta la base antes de responder | Listo |
 | Vue.js, TypeScript y Tailwind | Vue 3, TypeScript y Tailwind CSS 4 | Listo |
-| Publicación en Vercel | Configuración preparada en [vercel.json](vercel.json) | Pendiente |
+| Publicación en Vercel | En línea en [repueb.vercel.app](https://repueb.vercel.app) | Listo |
 
 **Además de lo pedido:** panel con resumen y alertas, historial de movimientos, diagnóstico por falla, pruebas automáticas y revisión de seguridad.
 
@@ -243,7 +245,7 @@ Las variables `VITE_` llegan al navegador: nunca ponga en ellas una clave secret
 
 ### 5. Publicar en Vercel
 
-Importe el repositorio en Vercel, elija `production` como rama de publicación y defina las variables de abajo, con `VITE_DATA_SOURCE=supabase` y `VITE_ASSISTANT=gemini`. Si falta alguna, la publicación se detiene y dice cuál, para que nunca salga en línea con datos de ejemplo. Si usa otro proyecto de Supabase, cambie también su dirección en la política `connect-src` de [vercel.json](vercel.json).
+Importe el repositorio en Vercel, elija `production` como rama de publicación y defina las variables de la tabla anterior, con `VITE_DATA_SOURCE=supabase` y `VITE_ASSISTANT=gemini`. Si falta alguna, la publicación se detiene y dice cuál, para que nunca salga en línea con datos de ejemplo. Si usa otro proyecto de Supabase, cambie también su dirección en la política `connect-src` de [vercel.json](vercel.json).
 
 ### Para las pruebas
 
