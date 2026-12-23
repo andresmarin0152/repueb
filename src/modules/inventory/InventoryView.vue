@@ -16,7 +16,9 @@ import {
 } from '@/modules/catalog'
 import { ROUTE } from '@/shared/config/routes'
 import { formatPrice } from '@/shared/lib/format'
+import { usePagination } from '@/shared/lib/pagination'
 import AppIcon from '@/shared/ui/AppIcon.vue'
+import PaginationBar from '@/shared/ui/PaginationBar.vue'
 import { Button } from '@/shared/ui/button'
 import { MultiSelect } from '@/shared/ui/multi-select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
@@ -44,6 +46,7 @@ const rows = computed(() =>
     ),
   ),
 )
+const { page, pageItems } = usePagination(rows, [query, categories, statuses])
 const start = (product: Product) => {
   current.value = product
   dialog.value = true
@@ -100,7 +103,7 @@ watch(
           ></TableHeader
         >
         <TableBody
-          ><TableRow v-for="item in rows" :key="item.sku">
+          ><TableRow v-for="item in pageItems" :key="item.sku">
             <TableCell class="py-3 pl-6"
               ><RouterLink
                 :to="{ name: ROUTE.PRODUCT, params: { sku: item.sku } }"
@@ -132,7 +135,7 @@ watch(
         >
       </Table>
       <ul v-if="!loading" class="divide-y md:hidden">
-        <li v-for="item in rows" :key="item.sku" class="p-4">
+        <li v-for="item in pageItems" :key="item.sku" class="p-4">
           <div class="flex items-center gap-3.5">
             <span class="tile size-16 shrink-0 rounded-xl p-2"><PartPhoto :photo="item.photo" class="size-full" /></span
             ><span class="min-w-0 flex-1"
@@ -149,6 +152,7 @@ watch(
       <p v-if="!loading && !rows.length" class="p-8 text-center text-muted-foreground">
         No hay repuestos con estos filtros.
       </p>
+      <PaginationBar v-if="!loading" v-model:page="page" :total="rows.length" class="border-t p-5 max-sm:p-4" />
     </div>
     <MovementDialog v-model:open="dialog" :product="current" />
   </div>
