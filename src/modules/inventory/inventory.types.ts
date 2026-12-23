@@ -2,12 +2,14 @@ export const MOVEMENT = { OUT: 'salida', IN: 'entrada', ADJUST: 'ajuste' } as co
 export type MovementType = (typeof MOVEMENT)[keyof typeof MOVEMENT]
 export const MOVEMENT_LABEL: Record<MovementType, string> = { salida: 'Salida', entrada: 'Entrada', ajuste: 'Ajuste' }
 
+export const HISTORY_LIMIT = 5000
+
 export const REASON = {
   OPENING: 'inventario-inicial',
   SUPPLIER: 'compra-proveedor',
   RETURN: 'devolucion',
   SALE: 'venta',
-  PURCHASE: 'compra-simulada',
+  PURCHASE: 'compra',
   REPAIR: 'mantenimiento',
   LOSS: 'dano',
   COUNT: 'conteo-fisico',
@@ -19,7 +21,7 @@ export const REASONS: Record<ReasonId, { label: string; type: MovementType }> = 
   'compra-proveedor': { label: 'Compra a proveedor', type: MOVEMENT.IN },
   devolucion: { label: 'Devolución', type: MOVEMENT.IN },
   venta: { label: 'Venta', type: MOVEMENT.OUT },
-  'compra-simulada': { label: 'Compra simulada', type: MOVEMENT.OUT },
+  compra: { label: 'Compra', type: MOVEMENT.OUT },
   mantenimiento: { label: 'Mantenimiento', type: MOVEMENT.OUT },
   dano: { label: 'Daño o pérdida', type: MOVEMENT.OUT },
   'conteo-fisico': { label: 'Conteo físico', type: MOVEMENT.ADJUST },

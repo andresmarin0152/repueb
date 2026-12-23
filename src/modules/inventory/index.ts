@@ -1,3 +1,4 @@
+export { HISTORY_LIMIT } from './inventory.types'
 export { useInventory } from './useInventory'
 export { default as MovementDialog } from './components/MovementDialog.vue'
 export { default as PurchaseDialog } from './components/PurchaseDialog.vue'

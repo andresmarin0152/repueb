@@ -1,11 +1,12 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useCatalog } from '@/modules/catalog'
 import { inventoryAdapter } from './adapters/inventory.adapter'
 import { errorMessage, INVENTORY_ERROR, InventoryError, movementErrorCode } from './inventory.service'
-import type { Movement, MovementInput } from './inventory.types'
+import { HISTORY_LIMIT, type Movement, type MovementInput } from './inventory.types'
 
 const movements = ref<Movement[]>([])
 const failed = ref(false)
+const isPartial = computed(() => movements.value.length >= HISTORY_LIMIT)
 let request: Promise<void> | undefined
 
 const load = async () => {
@@ -18,12 +19,15 @@ const load = async () => {
 }
 
 const reloadMovements = async () => {
+  if (!request) return
   movements.value = await inventoryAdapter.fetchMovements()
 }
 
 export const useInventory = () => {
   const { findProduct, refreshStock } = useCatalog()
-  request ??= load()
+  const loadHistory = () => {
+    request ??= load()
+  }
   const retry = () => {
     request = load()
   }
@@ -45,5 +49,5 @@ export const useInventory = () => {
       return errorMessage(code, product.stock)
     }
   }
-  return { movements, failed, retry, register }
+  return { movements, isPartial, failed, loadHistory, retry, register }
 }

@@ -17,7 +17,7 @@ insert into public.movement_reasons (slug, name, type, is_public) values
   ('compra-proveedor', 'Compra a proveedor', 'in', true),
   ('devolucion', 'Devolución', 'in', true),
   ('venta', 'Venta', 'out', true),
-  ('compra-simulada', 'Compra simulada', 'out', true),
+  ('compra', 'Compra', 'out', true),
   ('mantenimiento', 'Mantenimiento', 'out', true),
   ('dano', 'Daño o pérdida', 'out', true),
   ('conteo-fisico', 'Conteo físico', 'adjustment', true);

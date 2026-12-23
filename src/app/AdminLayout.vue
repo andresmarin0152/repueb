@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { ASK, ASSISTANT, AssistantAvatar, useAssistant } from '@/modules/assistant'
 import { useCatalog } from '@/modules/catalog'
-import { StockAlerts, useInventory } from '@/modules/inventory'
+import { HISTORY_LIMIT, StockAlerts, useInventory } from '@/modules/inventory'
 import { ROLE, RoleSwitch, useRole } from '@/modules/role'
 import { ROUTE } from '@/shared/config/routes'
 import BrandLogo from '@/shared/layout/BrandLogo.vue'
@@ -14,6 +14,8 @@ const { ask } = useAssistant()
 const { role } = useRole()
 const catalog = useCatalog()
 const inventory = useInventory()
+const { isPartial } = inventory
+inventory.loadHistory()
 const failed = computed(() => catalog.failed.value || inventory.failed.value)
 const retry = () => {
   catalog.retry()
@@ -71,7 +73,11 @@ const ITEM =
           <p class="text-muted-foreground">Revise su conexión e intente de nuevo.</p>
           <Button class="h-11" @click="retry">Reintentar</Button>
         </div>
-        <RouterView v-else v-slot="{ Component, route }"
+        <p v-if="!failed && isPartial" class="mb-5 rounded-xl bg-low-soft px-4 py-3 text-low" role="status">
+          Se muestran hasta {{ HISTORY_LIMIT.toLocaleString('es-CO') }} movimientos, los más recientes. Los totales
+          pueden no incluir los anteriores.
+        </p>
+        <RouterView v-if="!failed" v-slot="{ Component, route }"
           ><Transition name="page" mode="out-in"
             ><div :key="route.path" class="mx-auto max-w-[90rem]"><component :is="Component" /></div></Transition
         ></RouterView>
