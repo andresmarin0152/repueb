@@ -47,7 +47,7 @@ watch(open, (isOpen) => {
   >
     <button
       v-if="!visible && !open"
-      class="help group fixed bottom-6 right-6 z-30 flex items-center rounded-full bg-primary p-1 text-left text-white shadow-[0_18px_40px_-12px_rgb(8_25_45/60%)] ring-2 ring-white transition hover:-translate-y-1 max-lg:bottom-[5.25rem] max-lg:right-3"
+      class="help group fixed bottom-6 right-6 z-30 flex items-center rounded-full bg-primary p-1 text-left text-white shadow-[0_18px_40px_-12px_rgb(8_25_45/60%)] ring-2 ring-white transition hover:-translate-y-1 max-lg:hidden"
       :class="peeking && 'help-open'"
       :aria-label="`¿Necesita ayuda? Hable con ${ASSISTANT.NAME}, asistente virtual`"
       @click="open = true"

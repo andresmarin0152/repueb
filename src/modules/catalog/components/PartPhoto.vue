@@ -13,6 +13,7 @@ const ready = ref(false)
     class="part"
     :class="ready ? 'photo-in' : 'opacity-0'"
     decoding="async"
+    loading="lazy"
     @load="ready = true"
     @error="ready = true"
   />

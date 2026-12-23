@@ -12,10 +12,16 @@ useScrollProgress(section)
 <template>
   <section ref="section" class="relative h-[260vh] bg-navy text-white motion-reduce:h-dvh">
     <div class="sticky top-0 isolate grid h-dvh place-items-center overflow-hidden">
-      <img :src="photoUrl('tambor-cobre')" alt="" class="story-photo absolute inset-0 -z-10 size-full object-cover" />
+      <img
+        loading="lazy"
+        :src="photoUrl('tambor-cobre')"
+        alt=""
+        class="story-photo absolute inset-0 -z-10 size-full object-cover"
+      />
       <div class="absolute inset-0 -z-10 bg-navy/65" />
       <div class="wrap grid justify-items-center gap-8 text-center max-lg:pb-4 max-lg:pt-20 lg:pt-16">
         <img
+          loading="lazy"
           :src="photoUrl('rodamiento-6206')"
           alt=""
           class="story-part size-36 drop-shadow-[0_24px_28px_rgb(0_0_0/60%)] sm:size-52"

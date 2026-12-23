@@ -24,6 +24,7 @@ import {
   type EquipmentId,
   type ProductFilters,
 } from './catalog.types'
+import CatalogError from './components/CatalogError.vue'
 import PartPhoto from './components/PartPhoto.vue'
 import PartSpotlight from './components/PartSpotlight.vue'
 import PartStrip from './components/PartStrip.vue'
@@ -34,7 +35,7 @@ import { useCatalog } from './useCatalog'
 
 const SPOTLIGHT = ['AGV-101', 'TRA-202', 'CON-301']
 const CARDS = 3
-const { products, loading, applyFilters, findProduct } = useCatalog()
+const { products, loading, failed, applyFilters, findProduct } = useCatalog()
 const { ask, open } = useAssistant()
 const router = useRouter()
 const categories = ref<CategoryId[]>([])
@@ -103,7 +104,7 @@ const goCatalog = (next: Partial<ProductFilters>) => {
       </div>
       <div v-parallax.top="-0.1" class="max-lg:hidden">
         <PartSpotlight v-if="spotlight.length" :products="spotlight" class="rise" />
-        <div v-else class="h-[26rem] opacity-15" role="status" aria-label="Cargando repuestos">
+        <div v-else-if="loading" class="h-[26rem] opacity-15" role="status" aria-label="Cargando repuestos">
           <Skeleton class="mx-auto h-72 w-64 rounded-3xl" />
           <div class="mt-12 flex gap-3">
             <Skeleton class="h-22 flex-1 rounded-xl" /><Skeleton
@@ -116,6 +117,8 @@ const goCatalog = (next: Partial<ProductFilters>) => {
       </div>
     </div>
   </section>
+
+  <div v-if="failed" class="wrap pt-12"><CatalogError /></div>
 
   <section class="wrap pb-20 pt-12">
     <h2 class="text-3xl sm:text-4xl"><RevealText text="Busque por categoría" /></h2>
@@ -130,6 +133,7 @@ const goCatalog = (next: Partial<ProductFilters>) => {
       >
         <template v-if="i === 0"
           ><img
+            loading="lazy"
             v-parallax="0.1"
             :src="photoUrl('vapor')"
             alt=""
@@ -160,14 +164,14 @@ const goCatalog = (next: Partial<ProductFilters>) => {
           <span
             class="num shrink-0 text-[0.92rem] font-semibold"
             :class="i === 0 ? 'text-white' : 'text-muted-foreground'"
-            ><span v-if="!loading" class="pop">{{ count(item.id) }}</span></span
+            ><span v-if="products.length" class="pop">{{ count(item.id) }}</span></span
           >
         </span>
       </button>
     </div>
   </section>
 
-  <section class="border-y bg-white py-20">
+  <section v-if="!failed" class="border-y bg-white py-20">
     <div class="wrap">
       <div class="flex flex-wrap items-end justify-between gap-5">
         <h2 class="text-3xl sm:text-4xl"><RevealText text="Piezas del catálogo" /></h2>
@@ -186,6 +190,7 @@ const goCatalog = (next: Partial<ProductFilters>) => {
       <div v-reveal class="mt-8 grid gap-5 lg:grid-cols-[19rem_1fr]">
         <aside class="relative isolate flex flex-col overflow-hidden rounded-2xl bg-navy p-6 text-white">
           <img
+            loading="lazy"
             v-parallax="0.1"
             :src="photoUrl('llaves')"
             alt=""
@@ -233,6 +238,7 @@ const goCatalog = (next: Partial<ProductFilters>) => {
       @click="goCatalog({ equipment: [...panel.ids] })"
     >
       <img
+        loading="lazy"
         v-parallax="0.12"
         :src="photoUrl(panel.photo)"
         alt=""
@@ -260,6 +266,7 @@ const goCatalog = (next: Partial<ProductFilters>) => {
 
   <section class="relative isolate overflow-hidden bg-navy text-white">
     <img
+      loading="lazy"
       v-parallax="0.16"
       :src="photoUrl('puerta')"
       alt=""

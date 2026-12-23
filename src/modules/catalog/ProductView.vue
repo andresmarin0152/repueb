@@ -6,6 +6,7 @@ import { MovementDialog, PurchaseDialog } from '@/modules/inventory'
 import { useRole } from '@/modules/role'
 import { ROUTE } from '@/shared/config/routes'
 import { formatPrice, formatUnits } from '@/shared/lib/format'
+import { setPageTitle } from '@/shared/lib/title'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/ui/accordion'
 import AppIcon from '@/shared/ui/AppIcon.vue'
 import RevealText from '@/shared/ui/RevealText.vue'
@@ -14,6 +15,7 @@ import { vTilt } from '@/shared/lib/tilt'
 import { vReveal } from '@/shared/lib/reveal'
 import { relatedProducts } from './catalog.service'
 import { CATEGORIES, EQUIPMENT_LABEL } from './catalog.types'
+import CatalogError from './components/CatalogError.vue'
 import PartPhoto from './components/PartPhoto.vue'
 import ProductCard from './components/ProductCard.vue'
 import ProductDetailSkeleton from './components/ProductDetailSkeleton.vue'
@@ -24,7 +26,7 @@ import { useCatalog } from './useCatalog'
 const RELATED = 4
 const SECTIONS = ['descripcion', 'equipos']
 const props = defineProps<{ sku: string }>()
-const { products, loading, findProduct, applyFilters } = useCatalog()
+const { products, loading, failed, findProduct, applyFilters } = useCatalog()
 const { isAdmin } = useRole()
 const dialog = ref(false)
 const { ask } = useAssistant()
@@ -33,8 +35,13 @@ const quantity = ref(1)
 const product = computed(() => findProduct(props.sku))
 const category = computed(() => CATEGORIES.find((item) => item.id === product.value?.category))
 const related = computed(() => (product.value ? relatedProducts(products.value, product.value, RELATED) : []))
-const step = (by: number) => {
-  quantity.value = Math.min(Math.max(1, quantity.value + by), Math.max(1, product.value?.stock ?? 1))
+const setQuantity = (value: number) => {
+  quantity.value = Math.min(Math.max(1, Math.trunc(value) || 1), Math.max(1, product.value?.stock ?? 1))
+}
+const typeQuantity = (event: Event) => {
+  const field = event.target as HTMLInputElement
+  setQuantity(Number(field.value))
+  field.value = String(quantity.value)
 }
 const openCategory = () => {
   if (category.value) {
@@ -42,6 +49,19 @@ const openCategory = () => {
     router.push({ name: ROUTE.CATALOG })
   }
 }
+watch(
+  product,
+  (part) => {
+    if (part) setPageTitle(part.name)
+  },
+  { immediate: true },
+)
+watch(
+  () => product.value?.stock,
+  () => {
+    setQuantity(quantity.value)
+  },
+)
 watch(
   () => props.sku,
   () => {
@@ -61,16 +81,16 @@ watch(
           {{ category?.name }}
         </button>
       </nav>
-      <div class="mt-5 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
-        <div class="rise min-w-0">
+      <div class="mt-5 grid gap-5 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+        <div class="rise min-w-0 max-lg:contents">
           <div
             v-tilt="6"
-            class="tile relative grid aspect-[1.2] transition-transform duration-300 ease-out place-items-center overflow-hidden rounded-2xl border"
+            class="tile relative grid aspect-[1.2] max-lg:aspect-[2] transition-transform duration-300 ease-out place-items-center overflow-hidden rounded-2xl border"
           >
             <PartPhoto :photo="product.photo" :name="product.name" class="absolute inset-0 m-auto h-[74%] w-[78%]" />
           </div>
           <dl
-            class="mt-4 grid grid-cols-3 divide-x max-[430px]:grid-cols-1 max-[430px]:divide-x-0 max-[430px]:divide-y overflow-hidden rounded-xl border bg-white"
+            class="mt-4 max-lg:order-last max-lg:mt-0 grid grid-cols-3 divide-x max-[430px]:grid-cols-1 max-[430px]:divide-x-0 max-[430px]:divide-y overflow-hidden rounded-xl border bg-white"
           >
             <div
               v-for="[label, value] in product.specs"
@@ -88,17 +108,6 @@ watch(
           <span class="num text-muted-foreground">Ref. {{ product.sku }}</span>
           <h1 class="mt-1.5 text-3xl sm:text-[2.6rem]">{{ product.name }}</h1>
           <strong class="num mt-5 block text-3xl font-bold tracking-tight">{{ formatPrice(product.price) }}</strong>
-          <div class="mt-6 rounded-xl border bg-white p-5">
-            <div class="mb-4 flex items-center justify-between">
-              <strong :key="product.stock" class="num pop text-lg">{{
-                product.stock ? formatUnits(product.stock) : 'Sin existencias'
-              }}</strong><StockBadge :product="product" />
-            </div>
-            <StockMeter :product="product" />
-            <p class="num mt-3 text-sm text-muted-foreground">
-              La marca indica el stock mínimo: {{ product.minStock }}
-            </p>
-          </div>
           <Button v-if="isAdmin" class="mt-4 h-12 w-full text-base" @click="dialog = true"
             ><AppIcon name="boxes" />Registrar movimiento</Button
           >
@@ -108,15 +117,24 @@ watch(
                 class="size-12 disabled:opacity-35"
                 :disabled="quantity <= 1"
                 aria-label="Quitar una"
-                @click="step(-1)"
+                @click="setQuantity(quantity - 1)"
               >
                 <AppIcon name="minus" /></button
-              ><output class="num w-7 text-center text-lg font-semibold">{{ quantity }}</output
-              ><button
+              ><input
+                :value="quantity"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                :max="product.stock"
+                :disabled="!product.stock"
+                aria-label="Cantidad"
+                class="num h-full w-12 appearance-none bg-transparent text-center text-lg font-semibold [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                @change="typeQuantity"
+              /><button
                 class="size-12 disabled:opacity-35"
                 :disabled="quantity >= product.stock"
                 aria-label="Agregar una"
-                @click="step(1)"
+                @click="setQuantity(quantity + 1)"
               >
                 <AppIcon name="plus" />
               </button>
@@ -124,6 +142,17 @@ watch(
             <Button class="h-13 flex-1 basis-44 text-base" :disabled="!product.stock" @click="dialog = true"
               ><AppIcon name="cart" />{{ product.stock ? 'Simular compra' : 'Agotado' }}</Button
             >
+          </div>
+          <div class="mt-4 rounded-xl border bg-white p-5">
+            <div class="mb-4 flex items-center justify-between">
+              <strong :key="product.stock" class="num pop text-lg">{{
+                product.stock ? formatUnits(product.stock) : 'Sin existencias'
+              }}</strong><StockBadge :product="product" />
+            </div>
+            <StockMeter :product="product" />
+            <p class="num mt-3 text-sm text-muted-foreground">
+              La marca indica el stock mínimo: {{ product.minStock }}
+            </p>
           </div>
           <Button
             variant="outline"
@@ -162,6 +191,7 @@ watch(
       </section>
     </template>
     <ProductDetailSkeleton v-else-if="loading" />
+    <CatalogError v-else-if="failed" />
     <div v-else class="grid justify-items-center gap-4 py-24 text-center">
       <h1 class="text-3xl">No encontramos este repuesto</h1>
       <Button as-child><RouterLink :to="{ name: ROUTE.CATALOG }">Ir al catálogo</RouterLink></Button>
