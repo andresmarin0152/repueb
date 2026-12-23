@@ -1,0 +1,5 @@
+export { useAssistant } from './useAssistant'
+export { default as AssistantAvatar } from './components/AssistantAvatar.vue'
+export { default as AssistantLauncher } from './components/AssistantLauncher.vue'
+export { ASK, ASSISTANT, SUGGESTIONS } from './assistant.types'
+export { default as AssistantPanel } from './components/AssistantPanel.vue'
