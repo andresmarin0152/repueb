@@ -12,7 +12,7 @@ Assume the change is wrong until proven otherwise.
 
 | Changed | Run |
 |---|---|
-| Anything | `npm run lint`, `npm run typecheck`, `npm test` |
+| Anything | `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` |
 | Database or adapters | `npm run db:reset`, `npm run test:integration` |
 | Screens, routes or styles | `npm run test:e2e` and look at the screen on a phone and a desktop |
 | Dependencies | `npm audit --omit=dev` and `npm run build` |

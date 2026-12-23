@@ -4,7 +4,7 @@
 # Contract (Claude Code PreToolUse; Cursor beforeShellExecution and Codex hooks
 # can call it the same way): JSON payload on stdin, exit 2 + stderr = block.
 #
-# The git hooks in .githooks/ are the real enforcement. This guard exists for
+# This guard exists for
 # the one thing git hooks cannot stop: an agent disabling them. So it blocks
 # hook bypasses, history rewrites and force pushes before they run.
 #
@@ -33,7 +33,7 @@ re() { printf '%s' "$cmd" | grep -qE -- "$1"; }
 re 'git[^"]*(commit|push|merge|rebase|am|cherry-pick)[^"]*(--no-verify|[[:space:]]-n[[:space:]])' &&
   block "hook bypass (--no-verify)." "Fix what the hook reports instead; if it is wrong, tell the developer."
 re 'core\.hooksPath' &&
-  block "changing core.hooksPath disables the project's git hooks." "Only scripts/setup.sh sets it."
+  block "changing core.hooksPath disables the project's git hooks." "Ask the developer."
 re 'git[^"]*-c[[:space:]]+core\.hooksPath' &&
   block "per-command hooksPath override."
 re 'git[^"]*push[^"]*(--force|--force-with-lease|[[:space:]]-f([[:space:]]|")|[[:space:]]\+[A-Za-z])' &&
