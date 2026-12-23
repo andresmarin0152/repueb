@@ -11,6 +11,8 @@ const LOOSE_SKU = /[A-Z]{3} ?\d{3}(?!\d)/
 const CONTACT = /https?:|www\.|@|[a-z\d]\.[a-z]{2,}|(?:\d[\s-]?){7,}/i
 const UNUSUAL = /[{}]|(?![0-9])\p{Nd}/u
 const NUMBER = /\d+(?:[\s'’]\d{3})+(?!\d)|\d[\d.,]*/g
+const SHOWN_ON_CARD = /precio|cu[aá]nto (?:cuesta|vale)|cu[aá]nt[ao]s (?:unidades|hay|quedan)|existencias|hay disponib/i
+const CAPACITY = /\d+(?=\s*kg)/gi
 const LARGEST_FREE_NUMBER = 999
 const INVISIBLE = /\p{Cf}/gu
 const DASH = /[‐‑‒–−]/g
@@ -49,6 +51,12 @@ const fill = (text: string, seen: CatalogProduct[]) =>
     })
     .replace(REPEATED_UNITS, '$1')
 
+const isAlreadyAnswered = (suggestion: string, text: string, hasCards: boolean) => {
+  const named: string[] = text.match(CAPACITY) ?? []
+  const asked = suggestion.match(CAPACITY) ?? []
+  return (hasCards && SHOWN_ON_CARD.test(suggestion)) || asked.some((capacity) => named.includes(capacity))
+}
+
 export const checkAnswer = (specialist: Specialist, answer: unknown, seen: CatalogProduct[]): ChatReply => {
   const { text, skus, suggestions } = Object(answer) as Record<string, unknown>
   if (typeof text !== 'string' || !Array.isArray(skus) || !Array.isArray(suggestions))
@@ -56,12 +64,17 @@ export const checkAnswer = (specialist: Specialist, answer: unknown, seen: Catal
   const written = clean(text)
   if (!isTrustworthy(written, seen)) throw new AssistantError('The answer has data that is not in the catalog')
 
+  const shown = skus.filter((sku) => seen.some((product) => product.sku === sku))
   const reply = parseChatReply({
     specialist,
     text: fill(written, seen),
-    skus: skus.filter((sku) => seen.some((product) => product.sku === sku)),
+    skus: shown,
     suggestions: suggestions.filter(
-      (item) => typeof item === 'string' && !item.includes('{') && isTrustworthy(clean(item), seen),
+      (item) =>
+        typeof item === 'string' &&
+        !item.includes('{') &&
+        isTrustworthy(clean(item), seen) &&
+        !isAlreadyAnswered(clean(item), written, shown.length > 0),
     ),
   })
   if (!reply) throw new AssistantError('The answer is empty or too long')

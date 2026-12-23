@@ -79,6 +79,19 @@ describe('checkAnswer', () => {
     expect(reply.skus).toEqual(['TRA-202'])
   })
 
+  it('removes suggestions that the answer or its cards already resolve', () => {
+    const suggestions = [
+      '¿Sirve para la de 20 kg?',
+      '¿Cuánto cuesta?',
+      '¿Cuántas unidades hay?',
+      '¿Sirve para la de 35 kg?',
+    ]
+
+    const reply = check('Sirve para la lavadora de 20 kg.', ['TRA-202'], suggestions)
+
+    expect(reply.suggestions).toEqual(['¿Sirve para la de 35 kg?'])
+  })
+
   it('removes suggestions with data that is not in the catalog', () => {
     const suggestions = ['¿Compro TRA-999?', '¿TRA-202 a $ 1.000?', '¿Y {precio:TRA-202}?', '¿Para qué sirve TRA-202?']
 
