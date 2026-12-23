@@ -29,6 +29,22 @@ test('the switch returns to the store', async ({ page }) => {
   })
 })
 
+test('an administrator moves through the pages of the inventory', async ({ page }) => {
+  const register = page.getByRole('main').getByRole('button', { name: 'Registrar' })
+
+  await given('the first page of the inventory, with 10 parts', async () => {
+    await page.goto('/admin/inventario')
+    await expect(register).toHaveCount(10)
+  })
+  await when('the administrator opens page 2', async () => {
+    await page.getByRole('button', { name: 'Página 2' }).click()
+  })
+  await then('the other 5 parts appear from the top of the page', async () => {
+    await expect(register).toHaveCount(5)
+    await expect(page.getByRole('heading', { name: 'Inventario', level: 1 })).toBeInViewport()
+  })
+})
+
 test('an administrator restocks a sold out part', async ({ page }) => {
   const row = page.locator('tr, li').filter({ hasText: 'TRA-204', visible: true })
   const dialog = page.getByRole('dialog')
@@ -54,5 +70,29 @@ test('an administrator restocks a sold out part', async ({ page }) => {
     await expect(page.getByRole('main').getByRole('listitem').first()).toContainText(
       /Rodamiento abierto de bolas.*Devolución.*\+12.*Quedan 12/s,
     )
+  })
+})
+
+test('the alerts forget a part once it is restocked', async ({ page }) => {
+  const row = page.locator('tr, li').filter({ hasText: 'TRA-204', visible: true })
+  const dialog = page.getByRole('dialog')
+
+  await given('5 alerts, one of them for a sold out part', async () => {
+    await page.goto('/admin/inventario')
+    await page.getByRole('button', { name: 'Avisos: 5 repuestos por reponer' }).click()
+    await expect(dialog.getByRole('link', { name: /Rodamiento abierto de bolas/ })).toContainText('Agotado')
+    await page.keyboard.press('Escape')
+  })
+  await when('the administrator records 12 units of that part', async () => {
+    await row.getByRole('button', { name: 'Registrar' }).click()
+    await dialog.getByRole('tab', { name: 'Entrada' }).click()
+    await dialog.getByLabel('Cantidad').fill('12')
+    await dialog.getByRole('button', { name: 'Guardar movimiento' }).click()
+    await expect(page.getByText('Movimiento guardado')).toBeVisible()
+  })
+  await then('4 alerts remain, without that part', async () => {
+    await page.getByRole('button', { name: 'Avisos: 4 repuestos por reponer' }).click()
+    await expect(dialog.getByRole('link')).toHaveCount(4)
+    await expect(dialog.getByRole('link', { name: /Rodamiento abierto de bolas/ })).toHaveCount(0)
   })
 })

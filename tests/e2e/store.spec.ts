@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { given, then, when } from './steps'
 
+const WHITE = 'rgb(255, 255, 255)'
+
 test('a visitor searches the catalog', async ({ page }) => {
   const results = page.getByRole('main')
 
@@ -16,6 +18,103 @@ test('a visitor searches the catalog', async ({ page }) => {
   await then('only bearings are listed', async () => {
     await expect(results.getByRole('heading', { name: 'Rodamiento 6206' })).toBeVisible()
     await expect(results.getByRole('heading', { name: 'Filtro de pelusa' })).toBeHidden()
+  })
+})
+
+test('a visitor moves through the pages of the catalog', async ({ page }) => {
+  const parts = page.getByRole('main').getByText(/^Ref\. /)
+  const pages = page.getByRole('navigation', { name: 'Páginas' })
+
+  await given('the first page, with 10 parts', async () => {
+    await page.goto('/catalogo')
+    await expect(parts).toHaveCount(10)
+    await expect(pages).toContainText('Mostrando 1 a 10 de 15')
+  })
+  await when('the visitor opens the next page', async () => {
+    await pages.getByRole('button', { name: 'Página siguiente' }).click()
+  })
+  await then('the other 5 parts appear from the top of the page', async () => {
+    await expect(pages).toContainText('Mostrando 11 a 15 de 15')
+    await expect(parts).toHaveCount(5)
+    await expect(page.getByRole('heading', { name: 'Catálogo', level: 1 })).toBeInViewport()
+  })
+  await then('the current page number is highlighted', async () => {
+    await expect(pages.getByRole('button', { name: 'Página 2' })).toHaveCSS('color', WHITE)
+    await expect(pages.getByRole('button', { name: 'Página 2' })).not.toHaveCSS('background-color', WHITE)
+  })
+})
+
+test('a filtered catalog can be reloaded and shared', async ({ page }) => {
+  const search = page.getByRole('searchbox', { name: 'Buscar repuestos' })
+
+  await given('a search in the catalog', async () => {
+    await page.goto('/catalogo')
+    await search.fill('rodamiento')
+    await search.press('Enter')
+    await expect(page.getByText('4 repuestos', { exact: true })).toBeVisible()
+    await expect(page).toHaveURL(/buscar=rodamiento/)
+  })
+  await when('the visitor reloads the page', async () => {
+    await page.reload()
+  })
+  await then('the same results and search text remain', async () => {
+    await expect(page.getByText('4 repuestos', { exact: true })).toBeVisible()
+    await expect(search).toHaveValue('rodamiento')
+  })
+})
+
+test('removing the filters also clears the search box', async ({ page }) => {
+  await given('a shared address with a search', async () => {
+    await page.goto('/catalogo?buscar=rodamiento')
+  })
+  await when('the visitor removes every filter', async () => {
+    await page.getByRole('button', { name: 'Quitar todos' }).click()
+  })
+  await then('the 15 parts return, with an empty search box and a clean address', async () => {
+    await expect(page.getByText('15 repuestos', { exact: true })).toBeVisible()
+    await expect(page.getByRole('searchbox', { name: 'Buscar repuestos' })).toHaveValue('')
+    await expect(page).toHaveURL(/\/catalogo$/)
+  })
+})
+
+test('the price and the purchase button appear without scrolling', async ({ page }) => {
+  await when('the visitor opens a part', async () => {
+    await page.goto('/repuesto/AGV-102')
+  })
+  await then('the page has its own title and the purchase is on the first screen', async () => {
+    await expect(page).toHaveTitle('Bomba centrífuga con motor | Repueb')
+    await expect(page.getByText('$ 1.680.000').first()).toBeInViewport()
+    await expect(page.getByRole('button', { name: 'Simular compra' })).toBeInViewport({ ratio: 1 })
+    const isUncovered = await page.getByRole('button', { name: 'Simular compra' }).evaluate((button) => {
+      const { x, y, width, height } = button.getBoundingClientRect()
+      return button.contains(document.elementFromPoint(x + width / 2, y + height - 2))
+    })
+    expect(isUncovered).toBe(true)
+  })
+})
+
+test('a quantity larger than the stock is corrected', async ({ page }) => {
+  const quantity = page.getByRole('spinbutton', { name: 'Cantidad' })
+
+  await given('a part with 6 units', async () => {
+    await page.goto('/repuesto/AGV-102')
+  })
+  await when('the visitor types 50', async () => {
+    await quantity.fill('50')
+    await quantity.press('Tab')
+  })
+  await then('the quantity becomes 6', async () => {
+    await expect(quantity).toHaveValue('6')
+  })
+})
+
+test('an address that does not exist explains it', async ({ page }) => {
+  await when('the visitor opens a wrong address', async () => {
+    await page.goto('/no-existe')
+  })
+  await then('a message offers the catalog', async () => {
+    await expect(page.getByRole('heading', { name: 'Esta página no existe' })).toBeVisible()
+    await expect(page.getByRole('main').getByRole('link', { name: 'Ir al catálogo' })).toBeVisible()
   })
 })
 
