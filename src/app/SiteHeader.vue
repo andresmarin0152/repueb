@@ -78,10 +78,15 @@ const go = (id: CategoryId) => {
         >
       </nav>
       <RoleSwitch class="max-lg:ml-auto" />
-      <Button class="h-10 bg-navy px-3.5 text-[0.95rem] hover:bg-navy-soft max-lg:hidden" @click="chatOpen = true"
-        ><AssistantAvatar class="-ml-1.5 size-7" /><span class="max-xl:hidden">{{ ASSISTANT.FULL_NAME }}</span
-        ><span class="xl:hidden">{{ ASSISTANT.NAME }}</span></Button
+      <Button
+        variant="outline"
+        class="group h-11 gap-2.5 rounded-full border-border bg-white has-[>svg]:pr-4 has-[>svg]:pl-1 text-[0.95rem] font-semibold hover:border-primary hover:bg-white hover:text-primary max-lg:hidden"
+        @click="chatOpen = true"
       >
+        <AssistantAvatar class="size-9 transition-transform group-hover:scale-105" />
+        <span class="max-xl:hidden">{{ ASSISTANT.INVITATION }}</span>
+        <span class="xl:hidden">{{ ASSISTANT.NAME }}</span>
+      </Button>
     </div>
   </header>
 </template>

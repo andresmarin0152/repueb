@@ -13,6 +13,7 @@ export { AUTHOR, SPECIALIST, type ChatTurn, type Specialist }
 
 export const ASSISTANT = {
   NAME: 'Nayita',
+  INVITATION: 'Hable con Nayita',
   FULL_NAME: 'Asistente Nayita',
   ROLE: 'Asistente virtual de repuestos',
 } as const
