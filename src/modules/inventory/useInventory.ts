@@ -14,12 +14,15 @@ const load = async () => {
     movements.value = await inventoryAdapter.fetchMovements()
   } catch {
     failed.value = true
-    request = undefined
   }
 }
 
+const reloadMovements = async () => {
+  movements.value = await inventoryAdapter.fetchMovements()
+}
+
 export const useInventory = () => {
-  const { findProduct } = useCatalog()
+  const { findProduct, refreshStock } = useCatalog()
   request ??= load()
   const retry = () => {
     request = load()
@@ -36,7 +39,10 @@ export const useInventory = () => {
       movements.value.unshift(movement)
       return ''
     } catch (error) {
-      return errorMessage(error instanceof InventoryError ? error.code : INVENTORY_ERROR.UNKNOWN, product.stock)
+      const code = error instanceof InventoryError ? error.code : INVENTORY_ERROR.UNKNOWN
+      const updated = Promise.allSettled([refreshStock(), reloadMovements()])
+      if (code !== INVENTORY_ERROR.UNKNOWN) await updated
+      return errorMessage(code, product.stock)
     }
   }
   return { movements, failed, retry, register }

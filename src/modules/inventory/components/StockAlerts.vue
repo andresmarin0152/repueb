@@ -30,7 +30,7 @@ const alerts = computed(() => toRestock(products.value))
         <li v-for="item in alerts" :key="item.sku">
           <RouterLink
             :to="{ name: ROUTE.PRODUCT, params: { sku: item.sku } }"
-            class="flex items-center gap-3 rounded-xl p-2.5 hover:bg-accent"
+            class="flex items-center gap-3 rounded-xl p-2.5 -outline-offset-3 hover:bg-accent"
             @click="open = false"
             ><span class="tile size-11 shrink-0 rounded-lg p-1"
               ><PartPhoto :photo="item.photo" class="size-full" /></span

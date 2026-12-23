@@ -54,7 +54,7 @@ const MESSAGE: Record<InventoryErrorCode, (stock: number) => string> = {
   PRODUCT_NOT_FOUND: () => 'No encontramos este repuesto.',
   REASON_NOT_FOUND: () => 'Elija un motivo de la lista.',
   TOO_MANY_MOVEMENTS: () => 'Hay muchos movimientos en este momento. Espere un minuto e intente de nuevo.',
-  UNKNOWN: () => 'No pudimos guardar el movimiento. Intente de nuevo.',
+  UNKNOWN: () => 'No pudimos confirmar el movimiento. Revise las existencias antes de repetirlo.',
 }
 
 export const errorMessage = (code: InventoryErrorCode, stock: number) => MESSAGE[code](stock)

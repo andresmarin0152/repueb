@@ -23,7 +23,7 @@ const summary = computed(
     receipt.value ?? {
       quantity: props.quantity,
       total: props.product.price * props.quantity,
-      stockAfter: props.product.stock - props.quantity,
+      stockAfter: Math.max(0, props.product.stock - props.quantity),
     },
 )
 watch(open, (isOpen) => {
@@ -90,7 +90,9 @@ const seePanel = () => {
         <Button variant="outline" class="h-11 text-[0.95rem]" @click="seePanel">Ver en el panel</Button
         ><Button class="h-11 text-[0.95rem]" @click="open = false">Seguir comprando</Button>
       </div>
-      <Button v-else class="h-11 text-[0.95rem]" :disabled="saving" @click="confirm">Confirmar compra simulada</Button>
+      <Button v-else class="h-11 text-[0.95rem]" :disabled="saving || quantity > product.stock" @click="confirm"
+        >Confirmar compra simulada</Button
+      >
     </DialogContent>
   </Dialog>
 </template>
