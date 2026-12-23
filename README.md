@@ -22,7 +22,7 @@ Prueba técnica de **Andres Felipe Marin Monsalve** para **Lavanti** (Desarrolla
 
 | Requisito | Cómo se resolvió | Estado |
 | --- | --- | --- |
-| Catálogo en Supabase con cerca de 15 productos, búsqueda y filtro por categoría | 15 repuestos en PostgreSQL, con búsqueda y filtros por categoría, equipo, existencias y precio | Listo |
+| Catálogo en Supabase con cerca de 15 productos, búsqueda y filtro por categoría | 15 repuestos en PostgreSQL, con búsqueda, filtros por categoría, equipo, existencias y precio, y páginas de 10 | Listo |
 | Ver existencias y simular una salida o un ajuste | Compra simulada en la tienda; entradas, salidas y conteos en el panel | Listo |
 | Chatbot con Gemini sobre referencias, precios y disponibilidad | Nayita consulta la base antes de responder | Listo |
 | Vue.js, TypeScript y Tailwind | Vue 3, TypeScript y Tailwind CSS 4 | Listo |
@@ -72,7 +72,7 @@ flowchart LR
 | Datos | Supabase (PostgreSQL 17) |
 | Inteligencia artificial | API de Gemini, desde una función de Vercel |
 | Pruebas | Vitest, Playwright y axe (accesibilidad) |
-| Calidad | ESLint, GitHub Actions, Semgrep y gitleaks |
+| Calidad | ESLint, Prettier, GitHub Actions, Semgrep y gitleaks |
 
 ### Carpetas
 
@@ -178,6 +178,7 @@ El interruptor Visitante/Admin **no es una medida de seguridad**: solo cambia de
 | `npm run test:e2e` | Recorridos completos en escritorio y celular, accesibilidad y desbordes |
 | `npm run test:coverage` | Cobertura de las pruebas unitarias y de la función |
 | `npm run lint` | Estilo y límites entre capas |
+| `npm run format:check` | Formato del código. `npm run format` lo corrige |
 | `npm run typecheck` | Tipos |
 
 Las pruebas unitarias y de integración siguen el patrón AAA (Arrange, Act, Assert). Las de extremo a extremo siguen GWT (Given, When, Then).
@@ -240,6 +241,10 @@ Después, ponga en `.env` la dirección y la clave pública del proyecto.
 
 Las variables `VITE_` llegan al navegador: nunca ponga en ellas una clave secreta.
 
+### 5. Publicar en Vercel
+
+Importe el repositorio en Vercel, elija `production` como rama de publicación y defina las variables de abajo, con `VITE_DATA_SOURCE=supabase` y `VITE_ASSISTANT=gemini`. Si falta alguna, la publicación se detiene y dice cuál, para que nunca salga en línea con datos de ejemplo. Si usa otro proyecto de Supabase, cambie también su dirección en la política `connect-src` de [vercel.json](vercel.json).
+
 ### Para las pruebas
 
 La primera vez, instale el navegador con `npx playwright install chromium`. Las de integración necesitan `npm run db:start` y dejan movimientos en la base local; `npm run db:reset` los borra.
@@ -251,12 +256,15 @@ La primera vez, instale el navegador con `npx playwright install chromium`. Las 
 | Vue sin Nuxt ni servidor propio | La app es pequeña; Supabase y una función cubren lo necesario |
 | Módulos por tema del negocio | Se puede crecer agregando carpetas, sin mezclar responsabilidades |
 | Orquestador con especialistas | Cada uno recibe instrucciones cortas y solo las consultas que necesita |
+| Filtros en la dirección de la página | Se puede recargar o compartir una búsqueda sin perderla |
 | Reglas como respaldo de la IA | El chat sigue respondiendo aunque Gemini falle |
 
 **Límites conocidos**
 
 - La cuota gratuita de Gemini es limitada. Si alguien la agota, Nayita responde con reglas hasta que se renueve.
 - El límite de movimientos es compartido: alguien podría agotarlo y bloquear a los demás por un minuto.
+- Las categorías y los equipos tienen textos, íconos y fotos propios en el código. Agregar uno nuevo exige cambiar la base y `catalog.types.ts`.
+- Los límites del chat se guardan en la memoria de cada instancia de Vercel, así que son aproximados.
 - La IA puede equivocarse al redactar. La tarjeta de cada repuesto muestra el precio y las existencias de la base.
 
 ## Créditos
