@@ -25,7 +25,7 @@ Prueba técnica de **Andres Felipe Marin Monsalve** para **Lavanti** (Desarrolla
 | Requisito | Cómo se resolvió | Estado |
 | --- | --- | --- |
 | Catálogo en Supabase con cerca de 15 productos, búsqueda y filtro por categoría | 15 repuestos en PostgreSQL, con búsqueda, filtros por categoría, equipo, existencias y precio, y páginas de 10 | Listo |
-| Ver existencias y simular una salida o un ajuste | Compra simulada en la tienda; entradas, salidas y conteos en el panel | Listo |
+| Ver existencias y simular una salida o un ajuste | Compra en la tienda que descuenta existencias, sin cobro; entradas, salidas y conteos en el panel | Listo |
 | Chatbot con Gemini sobre referencias, precios y disponibilidad | Nayita consulta la base antes de responder | Listo |
 | Vue.js, TypeScript y Tailwind | Vue 3, TypeScript y Tailwind CSS 4 | Listo |
 | Publicación en Vercel | En línea en [repueb.vercel.app](https://repueb.vercel.app) | Listo |
@@ -34,7 +34,7 @@ Prueba técnica de **Andres Felipe Marin Monsalve** para **Lavanti** (Desarrolla
 
 ## Qué puede hacer
 
-**Visitante:** busca y filtra repuestos, ve su ficha y sus existencias, simula una compra y conversa con Nayita.
+**Visitante:** busca y filtra repuestos, ve su ficha y sus existencias, compra sin pago en línea y conversa con Nayita.
 
 **Administrador:** ve el valor del inventario y las alertas, registra entradas, salidas y conteos físicos, y consulta el historial.
 
@@ -265,6 +265,7 @@ La primera vez, instale el navegador con `npx playwright install chromium`. Las 
 
 - La cuota gratuita de Gemini es limitada. Si alguien la agota, Nayita responde con reglas hasta que se renueve.
 - El límite de movimientos es compartido: alguien podría agotarlo y bloquear a los demás por un minuto.
+- El panel lee los 5.000 movimientos más recientes y avisa al llegar a ese tope. Los movimientos no se borran: para dejar la demostración como al inicio, `npx supabase db reset --remote` elimina todo y carga los datos iniciales.
 - Las categorías y los equipos tienen textos, íconos y fotos propios en el código. Agregar uno nuevo exige cambiar la base y `catalog.types.ts`.
 - Los límites del chat se guardan en la memoria de cada instancia de Vercel, así que son aproximados.
 - La IA puede equivocarse al redactar. La tarjeta de cada repuesto muestra el precio y las existencias de la base.
