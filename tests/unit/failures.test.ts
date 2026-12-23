@@ -147,7 +147,7 @@ describe('when a movement cannot be saved', () => {
     await page.get('[aria-label="Cantidad"]').setValue('3')
     await page
       .findAll('button')
-      .find((button) => button.text() === 'Simular compra')!
+      .find((button) => button.text() === 'Comprar')!
       .trigger('click')
     await flushPromises()
 
@@ -164,7 +164,18 @@ describe('when a movement cannot be saved', () => {
     page.unmount()
   })
 
-  it('does not offer a purchase when nothing remains', async () => {
+  it('does not download the history in the store', async () => {
+    vi.spyOn(catalogAdapter, 'fetchProducts').mockResolvedValue(catalogWith(3))
+    await loadCatalog()
+
+    const page = show(ProductView, { sku: SKU })
+    await flushPromises()
+
+    expect(inventoryAdapter.fetchMovements).not.toHaveBeenCalled()
+    page.unmount()
+  })
+
+  it('says the part sold out when nothing remains', async () => {
     vi.spyOn(catalogAdapter, 'fetchProducts').mockResolvedValueOnce(catalogWith(3)).mockResolvedValue(catalogWith(0))
     vi.spyOn(inventoryAdapter, 'registerMovement').mockRejectedValue(
       new InventoryError(INVENTORY_ERROR.INSUFFICIENT_STOCK),
@@ -173,16 +184,43 @@ describe('when a movement cannot be saved', () => {
     const page = show(ProductView, { sku: SKU })
     await page
       .findAll('button')
-      .find((button) => button.text() === 'Simular compra')!
+      .find((button) => button.text() === 'Comprar')!
       .trigger('click')
     await flushPromises()
-    const confirm = () =>
-      [...document.querySelectorAll('button')].find((button) => button.textContent?.includes('Confirmar compra'))!
+    const confirm = [...document.querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('Confirmar compra'),
+    )!
 
-    confirm().click()
+    confirm.click()
     await flushPromises()
 
-    expect(confirm().disabled).toBe(true)
+    const dialog = document.querySelector('[role=dialog]')!
+    expect(dialog.textContent).toContain('Este repuesto se agotó')
+    expect(dialog.textContent).not.toContain('Total')
+    expect(dialog.textContent).not.toContain('Confirmar compra')
+    page.unmount()
+  })
+
+  it('does not deny a purchase that could not be confirmed', async () => {
+    vi.spyOn(catalogAdapter, 'fetchProducts').mockResolvedValueOnce(catalogWith(1)).mockResolvedValue(catalogWith(0))
+    vi.spyOn(inventoryAdapter, 'registerMovement').mockRejectedValue(new TypeError('Failed to fetch'))
+    await loadCatalog()
+    const page = show(ProductView, { sku: SKU })
+    await page
+      .findAll('button')
+      .find((button) => button.text() === 'Comprar')!
+      .trigger('click')
+    await flushPromises()
+
+    const confirm = [...document.querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('Confirmar compra'),
+    )!
+    confirm.click()
+    await flushPromises()
+
+    const dialog = document.querySelector('[role=dialog]')!
+    expect(dialog.textContent).toContain('No quedan unidades disponibles')
+    expect(dialog.textContent).not.toContain('no se registró')
     page.unmount()
   })
 

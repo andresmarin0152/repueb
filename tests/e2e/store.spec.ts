@@ -84,8 +84,8 @@ test('the price and the purchase button appear without scrolling', async ({ page
   await then('the page has its own title and the purchase is on the first screen', async () => {
     await expect(page).toHaveTitle('Bomba centrífuga con motor | Repueb')
     await expect(page.getByText('$ 1.680.000').first()).toBeInViewport()
-    await expect(page.getByRole('button', { name: 'Simular compra' })).toBeInViewport({ ratio: 1 })
-    const isUncovered = await page.getByRole('button', { name: 'Simular compra' }).evaluate((button) => {
+    await expect(page.getByRole('button', { name: 'Comprar' })).toBeInViewport({ ratio: 1 })
+    const isUncovered = await page.getByRole('button', { name: 'Comprar' }).evaluate((button) => {
       const { x, y, width, height } = button.getBoundingClientRect()
       return button.contains(document.elementFromPoint(x + width / 2, y + height - 2))
     })
@@ -134,25 +134,25 @@ test('a visitor browses one category', async ({ page }) => {
   })
 })
 
-test('a simulated purchase reaches the administrator panel', async ({ page }) => {
+test('a purchase reaches the administrator panel', async ({ page }) => {
   const dialog = page.getByRole('dialog')
 
   await given('a part with 6 units and 2 chosen to buy', async () => {
     await page.goto('/repuesto/AGV-102')
     await page.getByRole('button', { name: 'Agregar una' }).click()
-    await page.getByRole('button', { name: 'Simular compra' }).click()
+    await page.getByRole('button', { name: 'Comprar' }).click()
     await expect(dialog).toContainText('3.360.000')
   })
   await when('the visitor confirms the purchase and opens the panel', async () => {
-    await dialog.getByRole('button', { name: 'Confirmar compra simulada' }).click()
-    await expect(dialog).toContainText('Compra simulada con éxito')
+    await dialog.getByRole('button', { name: 'Confirmar compra' }).click()
+    await expect(dialog).toContainText('Compra realizada con éxito')
     await dialog.getByRole('button', { name: 'Ver en el panel' }).click()
   })
   await then('the panel shows the new stock value and the movement', async () => {
     await expect(page.getByRole('heading', { name: 'Resumen' })).toBeVisible()
     await expect(page.getByRole('switch', { name: 'Perfil de administrador' })).toBeChecked()
     await expect(page.getByText('26.597.000')).toBeVisible()
-    await expect(page.getByRole('listitem').filter({ hasText: 'Compra simulada' })).toContainText('Quedan 4')
+    await expect(page.getByRole('listitem').filter({ hasText: 'Compra' }).first()).toContainText('Quedan 4')
   })
 })
 

@@ -140,7 +140,7 @@ watch(
               </button>
             </div>
             <Button class="h-13 flex-1 basis-44 text-base" :disabled="!product.stock" @click="dialog = true"
-              ><AppIcon name="cart" />{{ product.stock ? 'Simular compra' : 'Agotado' }}</Button
+              ><AppIcon name="cart" />{{ product.stock ? 'Comprar' : 'Agotado' }}</Button
             >
           </div>
           <div class="mt-4 rounded-xl border bg-white p-5">

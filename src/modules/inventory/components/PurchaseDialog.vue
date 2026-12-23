@@ -26,6 +26,12 @@ const summary = computed(
       stockAfter: Math.max(0, props.product.stock - props.quantity),
     },
 )
+const soldOut = computed(() => !receipt.value && !saving.value && !props.product.stock)
+const heading = computed(() => {
+  if (receipt.value) return { title: 'Compra realizada con éxito', text: 'Las existencias ya se actualizaron.' }
+  if (soldOut.value) return { title: 'Este repuesto se agotó', text: 'No quedan unidades disponibles.' }
+  return { title: 'Confirme su compra', text: 'Revise su pedido. No se hace ningún cobro en línea.' }
+})
 watch(open, (isOpen) => {
   if (isOpen) receipt.value = undefined
 })
@@ -56,10 +62,8 @@ const seePanel = () => {
         <span v-if="receipt" class="rise mb-2 grid size-12 place-items-center rounded-full bg-ok-soft text-ok"
           ><AppIcon name="check" class="size-5"
         /></span>
-        <DialogTitle class="text-xl">{{ receipt ? 'Compra simulada con éxito' : 'Confirme su compra' }}</DialogTitle>
-        <DialogDescription class="text-base">{{
-          receipt ? 'Las existencias ya se actualizaron.' : 'Es una simulación: no se cobra ni se piden datos de pago.'
-        }}</DialogDescription>
+        <DialogTitle class="text-xl">{{ heading.title }}</DialogTitle>
+        <DialogDescription class="text-base">{{ heading.text }}</DialogDescription>
       </DialogHeader>
       <div class="flex items-center gap-4 rounded-xl border p-3">
         <span class="tile size-16 shrink-0 rounded-lg p-2"><PartPhoto :photo="product.photo" class="size-full" /></span
@@ -68,7 +72,7 @@ const seePanel = () => {
           ><span class="num text-sm text-muted-foreground">Ref. {{ product.sku }}</span></span
         >
       </div>
-      <dl class="num grid gap-2.5">
+      <dl v-if="!soldOut" class="num grid gap-2.5">
         <div class="flex justify-between gap-4">
           <dt class="text-muted-foreground">Precio por unidad</dt>
           <dd class="shrink-0">{{ formatPrice(product.price) }}</dd>
@@ -90,8 +94,9 @@ const seePanel = () => {
         <Button variant="outline" class="h-11 text-[0.95rem]" @click="seePanel">Ver en el panel</Button
         ><Button class="h-11 text-[0.95rem]" @click="open = false">Seguir comprando</Button>
       </div>
+      <Button v-else-if="soldOut" class="h-11 text-[0.95rem]" @click="open = false">Entendido</Button>
       <Button v-else class="h-11 text-[0.95rem]" :disabled="saving || quantity > product.stock" @click="confirm"
-        >Confirmar compra simulada</Button
+        >Confirmar compra</Button
       >
     </DialogContent>
   </Dialog>
