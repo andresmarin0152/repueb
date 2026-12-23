@@ -1,0 +1,6 @@
+export { useCatalog } from './useCatalog'
+export { matchesQuery, stockStatus } from './catalog.service'
+export * from './catalog.types'
+export { default as StockBadge } from './components/StockBadge.vue'
+export { default as PartPhoto } from './components/PartPhoto.vue'
+export { default as StockMeter } from './components/StockMeter.vue'
