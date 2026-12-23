@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 import { chatApi } from './vite.chat-api.ts'
+import { productionCheck } from './vite.production.ts'
 import vercel from './vercel.json' with { type: 'json' }
 
 const PRODUCTION_HEADERS = Object.fromEntries(
@@ -10,7 +11,7 @@ const PRODUCTION_HEADERS = Object.fromEntries(
 )
 
 export default defineConfig({
-  plugins: [vue(), tailwindcss(), chatApi()],
+  plugins: [vue(), tailwindcss(), chatApi(), productionCheck()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   preview: { headers: PRODUCTION_HEADERS },
 })

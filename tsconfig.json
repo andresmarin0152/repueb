@@ -17,5 +17,5 @@
     },
     "allowImportingTsExtensions": true
   },
-  "include": ["api", "src", "tests", "*.config.ts", "vite.chat-api.ts"]
+  "include": ["api", "src", "tests", "*.config.ts", "vite.chat-api.ts", "vite.production.ts"]
 }
