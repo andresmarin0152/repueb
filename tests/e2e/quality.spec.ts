@@ -61,7 +61,10 @@ for (const path of PAGES) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
     })
     await then('it meets WCAG 2.1 AA automated checks', async () => {
-      const { violations } = await new AxeBuilder({ page }).withTags(WCAG_AA).analyze()
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(WCAG_AA)
+        .options({ rules: { 'heading-order': { enabled: true } } })
+        .analyze()
       expect(violations.map((item) => `${item.id}: ${item.nodes.map((node) => node.target).join(' | ')}`)).toEqual([])
     })
     await then('the browser logged no errors', async () => {

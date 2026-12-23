@@ -145,8 +145,9 @@ const chips = computed(() => [
       >
         <ProductCardSkeleton v-for="n in SKELETONS" :key="n" :row="layout === LAYOUT.LIST" />
       </div>
+      <h2 v-if="!loading && !failed && results.length" class="sr-only">Resultados</h2>
       <TransitionGroup
-        v-else-if="results.length"
+        v-if="!loading && !failed && results.length"
         tag="div"
         name="cards"
         appear
@@ -159,7 +160,10 @@ const chips = computed(() => [
           :product="item"
           :row="layout === LAYOUT.LIST"
       /></TransitionGroup>
-      <div v-else class="mt-7 grid justify-items-center gap-3 rounded-2xl border bg-white px-6 py-16 text-center">
+      <div
+        v-else-if="!loading && !failed"
+        class="mt-7 grid justify-items-center gap-3 rounded-2xl border bg-white px-6 py-16 text-center"
+      >
         <AppIcon name="magnifying-glass" class="size-8 text-muted-foreground" />
         <h2 class="text-2xl">No hay repuestos con estos filtros</h2>
         <p class="text-muted-foreground">Quite alguno para ver más resultados.</p>
