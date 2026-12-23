@@ -1,0 +1,40 @@
+# Local stack only. Ports start at 57320 so it can run next to other Supabase projects.
+project_id = "repueb"
+
+[api]
+enabled = true
+port = 57321
+schemas = ["public"]
+max_rows = 1000
+
+[db]
+port = 57322
+shadow_port = 57320
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+# The app has no login, files or realtime, so those services stay off
+[auth]
+enabled = false
+
+[realtime]
+enabled = false
+
+[storage]
+enabled = false
+
+[studio]
+enabled = false
+port = 57323
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+
+[local_smtp]
+enabled = false
