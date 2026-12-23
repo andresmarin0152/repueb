@@ -13,6 +13,16 @@ const filtersWith = (changes: Partial<ProductFilters>): ProductFilters => ({ ...
 const filteredSkus = (filters: ProductFilters) => filterProducts(SAMPLE_PRODUCTS, filters).map((item) => item.sku)
 const findBearing = () => SAMPLE_PRODUCTS.find((item) => item.sku === 'TRA-202')!
 
+describe('price filter', () => {
+  it('shows parts above the top of the slider while it is not limited', () => {
+    const expensive = { ...findBearing(), price: 5_000_000 }
+
+    const found = filterProducts([expensive], emptyFilters())
+
+    expect(found).toEqual([expensive])
+  })
+})
+
 describe('stockStatus', () => {
   it.each([
     [0, STOCK_STATUS.OUT],

@@ -89,7 +89,9 @@ const setPrice = (value?: number[]) => {
         @update:model-value="setPrice"
       />
       <div class="num flex justify-between text-[0.94rem]">
-        <span>{{ formatPrice(filters.price[0]) }}</span><span>{{ formatPrice(filters.price[1]) }}</span>
+        <span>{{ formatPrice(filters.price[0]) }}</span><span
+          >{{ formatPrice(filters.price[1]) }}{{ filters.price[1] === PRICE_LIMIT.MAX ? ' o más' : '' }}</span
+        >
       </div>
     </div>
   </div>

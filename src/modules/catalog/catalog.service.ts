@@ -52,7 +52,7 @@ export const filterProducts = (products: Product[], filters: ProductFilters) =>
         allows(filters.equipment, ...product.equipment) &&
         allows(filters.statuses, stockStatus(product)) &&
         product.price >= filters.price[0] &&
-        product.price <= filters.price[1],
+        (filters.price[1] === PRICE_LIMIT.MAX || product.price <= filters.price[1]),
     )
     .sort(SORTERS[filters.sort])
 

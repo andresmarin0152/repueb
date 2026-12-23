@@ -2,19 +2,24 @@
 import { computed, ref } from 'vue'
 import { formatPrice } from '@/shared/lib/format'
 import AppIcon from '@/shared/ui/AppIcon.vue'
+import PaginationBar from '@/shared/ui/PaginationBar.vue'
 import { Button } from '@/shared/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/shared/ui/sheet'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 import { CATEGORIES, EQUIPMENT_LABEL, PRICE_LIMIT, SORT_LABEL, STATUS_LABEL } from './catalog.types'
+import CatalogError from './components/CatalogError.vue'
 import ProductCard from './components/ProductCard.vue'
 import ProductCardSkeleton from './components/ProductCardSkeleton.vue'
 import ProductFilters from './components/ProductFilters.vue'
 import { useCatalog } from './useCatalog'
+import { useCatalogUrl } from './useCatalogUrl'
 
 const LAYOUT = { GRID: 'grid', LIST: 'list' } as const
 const SKELETONS = 6
-const { products, results, filters, loading, failed, activeCount, priceChanged, applyFilters, retry } = useCatalog()
+const { products, results, page, pageItems, filters, loading, failed, activeCount, priceChanged, applyFilters } =
+  useCatalog()
+useCatalogUrl()
 const layout = ref<string>(LAYOUT.GRID)
 const sheet = ref(false)
 const total = computed(() => `${results.value.length} ${results.value.length === 1 ? 'repuesto' : 'repuestos'}`)
@@ -73,7 +78,7 @@ const chips = computed(() => [
         <div>
           <h1 class="text-3xl sm:text-4xl">Catálogo</h1>
           <p class="num mt-1.5 text-muted-foreground" aria-live="polite">
-            {{ loading ? 'Cargando repuestos' : total }}
+            {{ loading ? 'Cargando repuestos' : failed ? '' : total }}
           </p>
         </div>
         <div class="flex items-center gap-2.5 max-sm:w-full">
@@ -132,14 +137,7 @@ const chips = computed(() => [
         </button>
         <Button variant="link" class="px-2 text-foreground" @click="applyFilters()">Quitar todos</Button>
       </div>
-      <div
-        v-if="failed"
-        class="mt-7 grid justify-items-center gap-4 rounded-2xl border bg-white px-6 py-16 text-center"
-      >
-        <AppIcon name="triangle-exclamation" class="size-8 text-low" />
-        <h2 class="text-2xl">No pudimos cargar el catálogo</h2>
-        <Button @click="retry">Intentar de nuevo</Button>
-      </div>
+      <CatalogError v-if="failed" class="mt-7" />
       <div
         v-else-if="loading"
         class="mt-7 grid gap-5 max-sm:gap-3"
@@ -155,7 +153,7 @@ const chips = computed(() => [
         class="mt-7 grid gap-5 max-sm:gap-3"
         :class="layout === LAYOUT.GRID ? 'grid-cols-2 xl:grid-cols-3' : 'grid-cols-1'"
         ><ProductCard
-          v-for="(item, i) in results"
+          v-for="(item, i) in pageItems"
           :key="item.sku"
           :style="{ '--i': i }"
           :product="item"
@@ -167,6 +165,7 @@ const chips = computed(() => [
         <p class="text-muted-foreground">Quite alguno para ver más resultados.</p>
         <Button class="mt-2" @click="applyFilters()">Quitar filtros</Button>
       </div>
+      <PaginationBar v-if="!loading && !failed" v-model:page="page" :total="results.length" class="mt-8" />
     </div>
   </div>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onClickOutside } from '@vueuse/core'
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ROUTE } from '@/shared/config/routes'
 import { formatPrice } from '@/shared/lib/format'
@@ -10,7 +10,7 @@ import { useCatalog } from '../useCatalog'
 import PartPhoto from './PartPhoto.vue'
 
 const MAX_SUGGESTIONS = 5
-const { products, applyFilters } = useCatalog()
+const { products, filters, applyFilters } = useCatalog()
 const router = useRouter()
 const query = ref('')
 const open = ref(false)
@@ -25,8 +25,15 @@ const submit = () => {
 }
 const choose = () => {
   open.value = false
-  query.value = ''
+  query.value = filters.query
 }
+watch(
+  () => filters.query,
+  (text) => {
+    query.value = text
+  },
+  { immediate: true },
+)
 onClickOutside(root, () => {
   open.value = false
 })
